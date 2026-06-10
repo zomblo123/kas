@@ -3,2039 +3,500 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BURT Management — Bersama Untuk Rumah Tangga</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<title>Buku Kas Rumah Tangga</title>
 <style>
-  :root {
-    --primary: #E8845A;
-    --primary-soft: #F4A87C;
-    --primary-light: #FFF0E8;
-    --primary-dark: #C4613A;
-    --cream: #FDF6ED;
-    --brown: #7B4F2E;
-    --income: #4CAF82;
-    --income-bg: #E8F7F0;
-    --expense: #E8645A;
-    --expense-bg: #FDE8E6;
-    --saving: #5A9BE8;
-    --saving-bg: #E8F2FD;
-    --debt: #E8A85A;
-    --debt-bg: #FDF2E3;
-    --warning: #F59E0B;
-    --warning-bg: #FFFBEB;
-    --bg: #FDF6ED;
-    --surface: #FFFFFF;
-    --surface2: #FBF4EC;
-    --text: #2D1B0E;
-    --text2: #8B6B55;
-    --text3: #B8956E;
-    --border: #EDE0D4;
-    --border2: #DDD0C4;
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
-    --radius-xl: 24px;
-    --shadow-sm: 0 1px 3px rgba(120,70,30,0.08);
-    --shadow-md: 0 4px 16px rgba(120,70,30,0.12);
-    --shadow-lg: 0 8px 32px rgba(120,70,30,0.16);
-    --transition: all 0.2s ease;
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --hijau:#1D9E75;--hijau-muda:#E1F5EE;--hijau-tua:#0F6E56;
+    --merah:#E24B4A;--merah-muda:#FAECE7;--merah-tua:#993C1D;
+    --kuning:#BA7517;--kuning-muda:#FAEEDA;--kuning-tua:#854F0B;
+    --biru:#185FA5;--biru-muda:#E6F1FB;--biru-tua:#0C447C;
+    --abu:#f5f5f0;--abu2:#e8e8e0;--abu3:#999;--abu4:#555;
+    --putih:#fff;--gelap:#222;
+    --radius:10px;--radius-lg:14px;
+    --shadow:0 2px 8px rgba(0,0,0,0.07);
   }
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#f0f0e8;color:var(--gelap);min-height:100vh;font-size:15px}
 
-  * { margin:0; padding:0; box-sizing:border-box; }
+  /* HEADER */
+  .header{background:var(--hijau);color:#fff;padding:16px 20px 20px;text-align:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,0.15)}
+  .header h1{font-size:20px;font-weight:700;letter-spacing:-0.3px}
+  .header p{font-size:12px;opacity:.85;margin-top:2px}
 
-  body {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
+  /* RINGKASAN */
+  .ringkasan-wrap{background:var(--hijau);padding:0 16px 16px}
+  .ringkasan{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .kartu{background:rgba(255,255,255,0.18);border-radius:var(--radius);padding:10px 8px;text-align:center;color:#fff}
+  .kartu .label{font-size:11px;opacity:.85;margin-bottom:4px}
+  .kartu .nilai{font-size:15px;font-weight:700;line-height:1.2}
+  .kartu.saldo{background:rgba(255,255,255,0.28)}
 
-  /* ── APP SHELL ── */
-  .app-shell {
-    max-width: 430px;
-    margin: 0 auto;
-    min-height: 100vh;
-    background: var(--surface);
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    box-shadow: var(--shadow-lg);
-  }
+  /* BODY */
+  .body{padding:14px 14px 100px}
 
-  /* ── SCREENS ── */
-  .screen {
-    display: none;
-    flex-direction: column;
-    flex: 1;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding-bottom: 80px;
-  }
-  .screen.active { display: flex; }
+  /* TAB */
+  .tab-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+  .tab-bar::-webkit-scrollbar{display:none}
+  .tab{padding:7px 14px;border-radius:20px;border:1.5px solid var(--abu2);background:var(--putih);cursor:pointer;font-size:13px;color:var(--abu4);white-space:nowrap;font-family:inherit;transition:all .15s}
+  .tab.aktif{background:var(--gelap);border-color:var(--gelap);color:#fff;font-weight:600}
+  .tab:hover:not(.aktif){background:var(--abu)}
 
-  /* ── HEADER ── */
-  .header {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 16px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .header-title { font-size: 17px; font-weight: 700; color: var(--text); }
-  .header-subtitle { font-size: 12px; color: var(--text3); margin-top: 1px; }
-  .header-actions { display: flex; gap: 8px; align-items: center; }
-  .icon-btn {
-    width: 36px; height: 36px; border-radius: 50%;
-    border: none; background: var(--surface2);
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-    color: var(--text2); font-size: 18px; transition: var(--transition);
-  }
-  .icon-btn:hover { background: var(--primary-light); color: var(--primary); }
+  /* TOMBOL TAMBAH */
+  .btn-tambah{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:var(--radius);border:2px dashed var(--abu2);background:var(--putih);cursor:pointer;font-size:15px;font-weight:600;color:var(--hijau);font-family:inherit;margin-bottom:14px;transition:all .15s}
+  .btn-tambah:hover{border-color:var(--hijau);background:var(--hijau-muda)}
+  .btn-tambah span{font-size:22px;line-height:1}
 
-  /* ── BOTTOM NAV ── */
-  .bottom-nav {
-    position: sticky;
-    bottom: 0;
-    background: var(--surface);
-    border-top: 1px solid var(--border);
-    display: flex;
-    z-index: 100;
-    padding: 8px 0 env(safe-area-inset-bottom, 8px);
-  }
-  .nav-item {
-    flex: 1; display: flex; flex-direction: column;
-    align-items: center; gap: 3px;
-    padding: 6px 4px;
-    cursor: pointer; border: none; background: transparent;
-    color: var(--text3); font-size: 10px; font-family: inherit;
-    font-weight: 500; transition: var(--transition);
-    position: relative;
-  }
-  .nav-item .nav-icon { font-size: 22px; transition: var(--transition); }
-  .nav-item:hover { color: var(--primary); }
-  .nav-item.active { color: var(--primary); }
-  .nav-item.active .nav-icon {
-    transform: scale(1.1);
-    filter: drop-shadow(0 2px 4px rgba(232,132,90,0.3));
-  }
-  .nav-badge {
-    position: absolute; top: 4px; right: calc(50% - 16px);
-    background: var(--expense); color: white;
-    font-size: 9px; font-weight: 700; min-width: 16px; height: 16px;
-    border-radius: 8px; display: flex; align-items: center; justify-content: center;
-    padding: 0 4px;
-  }
+  /* MODAL OVERLAY */
+  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;align-items:flex-end;justify-content:center}
+  .overlay.buka{display:flex}
+  .modal{background:var(--putih);border-radius:20px 20px 0 0;padding:20px 18px 30px;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;animation:slideUp .2s ease}
+  @keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .modal-header h2{font-size:17px;font-weight:700}
+  .btn-tutup{background:var(--abu);border:none;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--abu4)}
+  .btn-tutup:hover{background:var(--abu2)}
 
-  /* ── CARDS ── */
-  .card {
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border);
-    padding: 16px;
-    margin: 0 16px 12px;
-  }
-  .card-title {
-    font-size: 13px; font-weight: 600; color: var(--text2);
-    text-transform: uppercase; letter-spacing: 0.5px;
-    margin-bottom: 12px;
-  }
+  /* FORM */
+  .form-group{margin-bottom:14px}
+  .form-group label{display:block;font-size:13px;font-weight:600;color:var(--abu4);margin-bottom:6px}
+  .form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 13px;border:1.5px solid var(--abu2);border-radius:var(--radius);font-size:15px;font-family:inherit;background:var(--putih);color:var(--gelap);outline:none;transition:border .15s}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--hijau)}
+  .form-group textarea{resize:vertical;min-height:70px}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tipe-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  .tipe-btn{padding:10px 8px;border-radius:var(--radius);border:2px solid var(--abu2);background:var(--putih);cursor:pointer;font-size:13px;font-weight:600;text-align:center;transition:all .15s;font-family:inherit}
+  .tipe-btn span{display:block;font-size:20px;margin-bottom:3px}
+  .tipe-btn.dipilih.pemasukan{border-color:var(--hijau);background:var(--hijau-muda);color:var(--hijau-tua)}
+  .tipe-btn.dipilih.pengeluaran{border-color:var(--merah);background:var(--merah-muda);color:var(--merah-tua)}
+  .tipe-btn.dipilih.hutang{border-color:var(--kuning);background:var(--kuning-muda);color:var(--kuning-tua)}
+  .tipe-btn.dipilih.tagihan{border-color:var(--biru);background:var(--biru-muda);color:var(--biru-tua)}
+  .btn-simpan{width:100%;padding:14px;border-radius:var(--radius);border:none;background:var(--hijau);color:#fff;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:4px;transition:background .15s}
+  .btn-simpan:hover{background:var(--hijau-tua)}
+  .btn-simpan:active{transform:scale(0.98)}
 
-  /* ── HERO BALANCE ── */
-  .hero-section {
-    background: linear-gradient(145deg, #E8845A 0%, #C4613A 100%);
-    padding: 24px 20px 32px;
-    color: white;
-    position: relative;
-    overflow: hidden;
-  }
-  .hero-section::before {
-    content: '';
-    position: absolute; top: -40px; right: -40px;
-    width: 160px; height: 160px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.08);
-  }
-  .hero-section::after {
-    content: '';
-    position: absolute; bottom: -20px; left: 20px;
-    width: 80px; height: 80px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.06);
-  }
-  .hero-greeting { font-size: 14px; opacity: 0.85; margin-bottom: 4px; }
-  .hero-family { font-size: 12px; opacity: 0.7; margin-bottom: 16px; display: flex; align-items: center; gap: 4px; }
-  .hero-label { font-size: 12px; opacity: 0.75; margin-bottom: 4px; }
-  .hero-balance {
-    font-family: 'Playfair Display', serif;
-    font-size: 36px; font-weight: 700;
-    letter-spacing: -1px; line-height: 1;
-    margin-bottom: 4px;
-  }
-  .hero-balance-small { font-size: 22px; }
-  .hero-change { font-size: 12px; opacity: 0.8; margin-bottom: 20px; }
-  .hero-pills { display: flex; gap: 8px; }
-  .hero-pill {
-    background: rgba(255,255,255,0.18);
-    border-radius: 20px; padding: 6px 12px;
-    font-size: 12px; font-weight: 600;
-    display: flex; align-items: center; gap: 5px;
-    backdrop-filter: blur(4px);
-  }
-  .hero-pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+  /* DAFTAR TRANSAKSI */
+  .grup-tgl{margin-bottom:4px}
+  .label-tgl{font-size:12px;font-weight:700;color:var(--abu3);padding:10px 2px 6px;text-transform:uppercase;letter-spacing:.5px}
+  .item{background:var(--putih);border-radius:var(--radius-lg);padding:13px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);transition:transform .1s}
+  .item:active{transform:scale(0.99)}
+  .item-ikon{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+  .ikon-pemasukan{background:var(--hijau-muda)}
+  .ikon-pengeluaran{background:var(--merah-muda)}
+  .ikon-hutang{background:var(--kuning-muda)}
+  .ikon-tagihan{background:var(--biru-muda)}
+  .item-isi{flex:1;min-width:0}
+  .item-nama{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item-sub{font-size:12px;color:var(--abu3);margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .badge{font-size:11px;padding:2px 7px;border-radius:20px;font-weight:600}
+  .badge-p{background:var(--hijau-muda);color:var(--hijau-tua)}
+  .badge-k{background:var(--merah-muda);color:var(--merah-tua)}
+  .badge-h{background:var(--kuning-muda);color:var(--kuning-tua)}
+  .badge-t{background:var(--biru-muda);color:var(--biru-tua)}
+  .badge-lunas{background:#EAF3DE;color:#3B6D11}
+  .item-kanan{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+  .item-nilai{font-size:15px;font-weight:700}
+  .nilai-p{color:var(--hijau)}
+  .nilai-k{color:var(--merah)}
+  .nilai-h{color:var(--kuning)}
+  .nilai-t{color:var(--biru)}
+  .item-aksi{display:flex;gap:5px}
+  .btn-kecil{padding:4px 9px;border-radius:8px;border:1.5px solid var(--abu2);background:var(--abu);cursor:pointer;font-size:11px;font-weight:600;font-family:inherit;color:var(--abu4);transition:all .12s}
+  .btn-kecil:hover{background:var(--abu2)}
+  .btn-kecil.edit:hover{border-color:#185FA5;color:#185FA5}
+  .btn-kecil.hapus:hover{border-color:var(--merah);color:var(--merah)}
+  .btn-kecil.lunas:hover{border-color:var(--hijau);color:var(--hijau)}
 
-  /* ── WALLET CARDS ── */
-  .wallets-scroll {
-    display: flex; gap: 10px;
-    padding: 16px 16px 4px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .wallets-scroll::-webkit-scrollbar { display: none; }
-  .wallet-card {
-    min-width: 140px; border-radius: var(--radius-md);
-    padding: 14px; cursor: pointer; transition: var(--transition);
-    flex-shrink: 0; position: relative; overflow: hidden;
-    box-shadow: var(--shadow-sm);
-  }
-  .wallet-card::before {
-    content: '';
-    position: absolute; top: -20px; right: -20px;
-    width: 70px; height: 70px; border-radius: 50%;
-    background: rgba(255,255,255,0.15);
-  }
-  .wallet-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-  .wallet-emoji { font-size: 22px; margin-bottom: 8px; }
-  .wallet-name { font-size: 11px; font-weight: 600; color: white; opacity: 0.85; }
-  .wallet-balance { font-size: 16px; font-weight: 700; color: white; margin-top: 4px; }
-  .wallet-type { font-size: 10px; color: rgba(255,255,255,0.65); margin-top: 3px; }
-  .wallet-add {
-    min-width: 100px; border-radius: var(--radius-md);
-    border: 2px dashed var(--border2); background: var(--surface2);
-    display: flex; flex-direction: column; align-items: center;
-    justify-content: center; gap: 4px; cursor: pointer;
-    color: var(--text3); font-size: 11px; font-weight: 600;
-    transition: var(--transition); padding: 14px;
-  }
-  .wallet-add:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
-  .wallet-add span { font-size: 24px; }
+  /* KOSONG */
+  .kosong{text-align:center;padding:48px 20px}
+  .kosong-ikon{font-size:52px;margin-bottom:12px}
+  .kosong h3{font-size:16px;font-weight:700;color:var(--abu4);margin-bottom:6px}
+  .kosong p{font-size:13px;color:var(--abu3)}
 
-  /* ── SUMMARY ROW ── */
-  .summary-row {
-    display: grid; grid-template-columns: 1fr 1fr;
-    gap: 8px; margin: 0 16px 12px;
-  }
-  .summary-item {
-    background: var(--surface);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border);
-    padding: 12px 14px;
-    display: flex; align-items: center; gap: 10px;
-  }
-  .summary-icon {
-    width: 36px; height: 36px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 16px; flex-shrink: 0;
-  }
-  .summary-label { font-size: 11px; color: var(--text3); font-weight: 500; }
-  .summary-value { font-size: 15px; font-weight: 700; margin-top: 1px; }
+  /* FAB */
+  .fab{position:fixed;bottom:24px;right:20px;width:56px;height:56px;border-radius:50%;background:var(--hijau);border:none;color:#fff;font-size:28px;cursor:pointer;box-shadow:0 4px 16px rgba(29,158,117,0.4);display:flex;align-items:center;justify-content:center;z-index:150;transition:transform .15s,box-shadow .15s}
+  .fab:hover{transform:scale(1.08);box-shadow:0 6px 20px rgba(29,158,117,0.5)}
+  .fab:active{transform:scale(0.96)}
 
-  /* ── SECTION HEADER ── */
-  .section-hd {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 4px 16px 8px;
-  }
-  .section-hd h3 { font-size: 15px; font-weight: 700; color: var(--text); }
-  .section-hd a {
-    font-size: 12px; color: var(--primary); font-weight: 600;
-    text-decoration: none; cursor: pointer;
-  }
+  /* TOAST */
+  .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:#222;color:#fff;padding:10px 20px;border-radius:30px;font-size:14px;font-weight:600;opacity:0;transition:all .25s;z-index:999;white-space:nowrap}
+  .toast.muncul{opacity:1;transform:translateX(-50%) translateY(0)}
 
-  /* ── TRANSACTION LIST ── */
-  .txn-group { margin: 0 16px 4px; }
-  .txn-date {
-    font-size: 11px; color: var(--text3); font-weight: 600;
-    text-transform: uppercase; letter-spacing: 0.5px;
-    padding: 8px 0 6px;
-  }
-  .txn-item {
-    display: flex; align-items: center; gap: 12px;
-    padding: 10px 14px;
-    background: var(--surface);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border);
-    margin-bottom: 6px;
-    cursor: pointer; transition: var(--transition);
-  }
-  .txn-item:hover { border-color: var(--primary-soft); background: var(--primary-light); }
-  .txn-cat-icon {
-    width: 40px; height: 40px; border-radius: var(--radius-sm);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px; flex-shrink: 0;
-  }
-  .txn-info { flex: 1; min-width: 0; }
-  .txn-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .txn-meta { font-size: 11px; color: var(--text3); margin-top: 2px; display: flex; gap: 8px; align-items: center; }
-  .txn-wallet-tag {
-    background: var(--surface2); border-radius: 10px;
-    padding: 2px 7px; font-size: 10px; font-weight: 600; color: var(--text2);
-  }
-  .txn-amount { font-size: 15px; font-weight: 700; flex-shrink: 0; }
-  .txn-amount.income { color: var(--income); }
-  .txn-amount.expense { color: var(--expense); }
-  .txn-amount.transfer { color: var(--saving); }
+  /* KONFIRMASI */
+  .konfirmasi-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:300;align-items:center;justify-content:center}
+  .konfirmasi-overlay.buka{display:flex}
+  .konfirmasi-box{background:var(--putih);border-radius:var(--radius-lg);padding:24px 20px;width:88%;max-width:320px;text-align:center;animation:slideUp .18s ease}
+  .konfirmasi-box h3{font-size:17px;font-weight:700;margin-bottom:8px}
+  .konfirmasi-box p{font-size:14px;color:var(--abu4);margin-bottom:20px}
+  .konfirmasi-btn-row{display:flex;gap:10px}
+  .btn-ya{flex:1;padding:12px;border-radius:var(--radius);border:none;background:var(--merah);color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+  .btn-tidak{flex:1;padding:12px;border-radius:var(--radius);border:1.5px solid var(--abu2);background:var(--putih);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--abu4)}
 
-  /* ── FAB ── */
-  .fab {
-    position: fixed;
-    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
-    left: 50%; transform: translateX(calc(-50% + 0px));
-    width: 56px; height: 56px; border-radius: 50%;
-    background: var(--primary);
-    border: none; cursor: pointer;
-    box-shadow: 0 4px 16px rgba(232,132,90,0.5);
-    display: flex; align-items: center; justify-content: center;
-    color: white; font-size: 28px;
-    transition: var(--transition); z-index: 200;
-  }
-  .fab:hover { background: var(--primary-dark); transform: translateX(calc(-50% + 0px)) scale(1.08); }
-  .fab:active { transform: translateX(calc(-50% + 0px)) scale(0.95); }
-
-  /* ── MODAL / OVERLAY ── */
-  .modal-overlay {
-    position: fixed; inset: 0;
-    background: rgba(45,27,14,0.5);
-    z-index: 300; display: none;
-    align-items: flex-end; justify-content: center;
-    backdrop-filter: blur(2px);
-  }
-  .modal-overlay.open { display: flex; }
-  .modal-sheet {
-    background: var(--surface);
-    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-    width: 100%; max-width: 430px;
-    max-height: 92vh; overflow-y: auto;
-    padding: 8px 20px 32px;
-    animation: slideUp 0.3s ease;
-  }
-  @keyframes slideUp {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
-  }
-  .modal-handle {
-    width: 40px; height: 4px; background: var(--border2);
-    border-radius: 2px; margin: 8px auto 20px;
-  }
-  .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
-
-  /* ── FORM ELEMENTS ── */
-  .form-group { margin-bottom: 16px; }
-  .form-label { font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 6px; display: block; }
-  .form-input {
-    width: 100%; padding: 12px 14px;
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius-md);
-    font-size: 15px; font-family: inherit;
-    color: var(--text); background: var(--surface);
-    transition: var(--transition); outline: none;
-  }
-  .form-input:focus { border-color: var(--primary); background: var(--primary-light); }
-  .form-select {
-    width: 100%; padding: 12px 14px;
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius-md);
-    font-size: 15px; font-family: inherit;
-    color: var(--text); background: var(--surface);
-    outline: none; appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238B6B55' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat; background-position: right 14px center;
-    cursor: pointer;
-  }
-  .form-select:focus { border-color: var(--primary); }
-
-  /* ── TYPE TABS ── */
-  .type-tabs {
-    display: flex; background: var(--surface2);
-    border-radius: var(--radius-md); padding: 3px;
-    margin-bottom: 20px;
-  }
-  .type-tab {
-    flex: 1; padding: 9px; border: none; background: transparent;
-    border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
-    cursor: pointer; transition: var(--transition); font-family: inherit;
-    color: var(--text3);
-  }
-  .type-tab.active { background: var(--surface); box-shadow: var(--shadow-sm); }
-  .type-tab.income.active { color: var(--income); }
-  .type-tab.expense.active { color: var(--expense); }
-  .type-tab.transfer.active { color: var(--saving); }
-
-  /* ── AMOUNT INPUT ── */
-  .amount-display {
-    text-align: center; padding: 16px;
-    background: var(--surface2); border-radius: var(--radius-lg);
-    margin-bottom: 16px;
-  }
-  .amount-prefix { font-size: 20px; font-weight: 600; color: var(--text3); }
-  .amount-value {
-    font-family: 'Playfair Display', serif;
-    font-size: 40px; font-weight: 700; color: var(--text);
-    letter-spacing: -2px;
-  }
-  .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
-  .numpad-btn {
-    padding: 16px; border: 1.5px solid var(--border);
-    border-radius: var(--radius-md); background: var(--surface);
-    font-size: 20px; font-weight: 600; font-family: inherit;
-    cursor: pointer; transition: var(--transition); color: var(--text);
-  }
-  .numpad-btn:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
-  .numpad-btn:active { transform: scale(0.95); }
-  .numpad-btn.del { font-size: 22px; color: var(--text2); }
-  .numpad-btn.zero { grid-column: span 2; }
-
-  /* ── BUTTONS ── */
-  .btn {
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    width: 100%; padding: 14px 20px;
-    border-radius: var(--radius-lg); border: none;
-    font-size: 15px; font-weight: 700; font-family: inherit;
-    cursor: pointer; transition: var(--transition);
-  }
-  .btn-primary { background: var(--primary); color: white; }
-  .btn-primary:hover { background: var(--primary-dark); }
-  .btn-primary:active { transform: scale(0.98); }
-  .btn-outline {
-    background: transparent; color: var(--primary);
-    border: 1.5px solid var(--primary);
-  }
-  .btn-outline:hover { background: var(--primary-light); }
-  .btn-danger { background: var(--expense); color: white; }
-  .btn-sm {
-    width: auto; padding: 8px 16px;
-    font-size: 13px; border-radius: var(--radius-md);
-  }
-
-  /* ── CATEGORY CHIPS ── */
-  .cat-grid {
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    gap: 8px; margin-bottom: 8px;
-  }
-  .cat-chip {
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-    padding: 10px 6px; border-radius: var(--radius-md);
-    border: 1.5px solid var(--border); background: var(--surface);
-    cursor: pointer; transition: var(--transition);
-    font-size: 10px; font-weight: 600; color: var(--text2);
-  }
-  .cat-chip:hover { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
-  .cat-chip.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
-  .cat-chip .cat-emoji { font-size: 20px; }
-
-  /* ── PROGRESS BAR ── */
-  .progress-wrap { margin-top: 8px; }
-  .progress-bar-bg {
-    background: var(--surface2); border-radius: 6px;
-    height: 8px; overflow: hidden;
-  }
-  .progress-bar-fill {
-    height: 100%; border-radius: 6px;
-    transition: width 0.6s ease;
-  }
-  .progress-meta {
-    display: flex; justify-content: space-between;
-    font-size: 11px; color: var(--text3); margin-top: 4px;
-  }
-
-  /* ── SAVINGS CARD ── */
-  .savings-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius-lg); padding: 16px;
-    margin: 0 16px 10px; cursor: pointer; transition: var(--transition);
-  }
-  .savings-card:hover { border-color: var(--primary-soft); box-shadow: var(--shadow-sm); }
-  .savings-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
-  .savings-emoji { font-size: 28px; margin-right: 10px; }
-  .savings-name { font-size: 15px; font-weight: 700; }
-  .savings-desc { font-size: 11px; color: var(--text3); margin-top: 2px; }
-  .savings-amount { text-align: right; }
-  .savings-current { font-size: 17px; font-weight: 700; color: var(--text); }
-  .savings-target { font-size: 11px; color: var(--text3); margin-top: 1px; }
-  .savings-badge {
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 3px 8px; border-radius: 10px;
-    font-size: 11px; font-weight: 600;
-  }
-
-  /* ── DEBT CARD ── */
-  .debt-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius-lg); padding: 16px;
-    margin: 0 16px 10px; cursor: pointer; transition: var(--transition);
-  }
-  .debt-card:hover { box-shadow: var(--shadow-sm); }
-  .debt-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-  .debt-avatar {
-    width: 44px; height: 44px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px; font-weight: 700; flex-shrink: 0;
-  }
-  .debt-info { flex: 1; }
-  .debt-name { font-size: 15px; font-weight: 700; }
-  .debt-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
-  .debt-amount-col { text-align: right; }
-  .debt-remain { font-size: 17px; font-weight: 700; }
-  .debt-original { font-size: 11px; color: var(--text3); margin-top: 1px; }
-  .debt-footer { display: flex; align-items: center; justify-content: space-between; }
-  .due-chip {
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 4px 10px; border-radius: 10px;
-    font-size: 11px; font-weight: 600;
-  }
-
-  /* ── CHARTS ── */
-  .chart-container { padding: 0 16px; margin-bottom: 12px; position: relative; }
-  .chart-box {
-    background: var(--surface); border-radius: var(--radius-lg);
-    border: 1px solid var(--border); padding: 16px;
-  }
-  .chart-title { font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 12px; }
-
-  /* ── MEMBERS ── */
-  .member-card {
-    display: flex; align-items: center; gap: 12px;
-    padding: 14px 16px; background: var(--surface);
-    border-radius: var(--radius-lg); border: 1px solid var(--border);
-    margin: 0 16px 8px; transition: var(--transition);
-  }
-  .member-card:hover { border-color: var(--primary-soft); }
-  .member-avatar {
-    width: 48px; height: 48px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 20px; font-weight: 700; flex-shrink: 0;
-  }
-  .member-info { flex: 1; }
-  .member-name { font-size: 15px; font-weight: 700; }
-  .member-role-text { font-size: 11px; color: var(--text3); margin-top: 2px; }
-  .role-badge {
-    font-size: 10px; font-weight: 700; padding: 3px 8px;
-    border-radius: 8px; display: inline-block;
-  }
-  .role-admin { background: #FDE8E6; color: var(--expense); }
-  .role-contributor { background: var(--income-bg); color: #2E7D5E; }
-  .role-viewer { background: var(--surface2); color: var(--text2); }
-
-  /* ── REPORTS ── */
-  .report-period-nav {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 16px;
-    background: var(--surface2); border-bottom: 1px solid var(--border);
-  }
-  .period-btn {
-    width: 36px; height: 36px; border-radius: 50%;
-    border: 1px solid var(--border); background: var(--surface);
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-    font-size: 18px; color: var(--text2); transition: var(--transition);
-  }
-  .period-btn:hover { background: var(--primary-light); color: var(--primary); }
-  .period-label { font-size: 16px; font-weight: 700; }
-
-  .insight-card {
-    background: linear-gradient(135deg, var(--primary-light), #fff8f4);
-    border: 1px solid var(--primary-soft);
-    border-radius: var(--radius-lg); padding: 14px 16px;
-    margin: 0 16px 8px;
-  }
-  .insight-icon { font-size: 20px; margin-right: 8px; }
-  .insight-text { font-size: 13px; color: var(--text); font-weight: 500; line-height: 1.5; }
-
-  /* ── BUDGET METERS ── */
-  .budget-item {
-    display: flex; flex-direction: column; gap: 6px;
-    padding: 12px 14px; background: var(--surface);
-    border-radius: var(--radius-md); border: 1px solid var(--border);
-    margin: 0 16px 8px;
-  }
-  .budget-row { display: flex; justify-content: space-between; align-items: center; }
-  .budget-cat { display: flex; align-items: center; gap: 8px; }
-  .budget-emoji { font-size: 18px; }
-  .budget-name { font-size: 14px; font-weight: 600; }
-  .budget-pct { font-size: 12px; font-weight: 700; }
-  .budget-amounts { font-size: 11px; color: var(--text3); }
-
-  /* ── SETTINGS ── */
-  .settings-section { padding: 8px 0; }
-  .settings-header {
-    font-size: 11px; font-weight: 700; color: var(--text3);
-    letter-spacing: 0.8px; text-transform: uppercase;
-    padding: 8px 16px 6px;
-  }
-  .settings-item {
-    display: flex; align-items: center; gap: 14px;
-    padding: 14px 16px; background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    cursor: pointer; transition: var(--transition);
-  }
-  .settings-item:hover { background: var(--primary-light); }
-  .settings-icon {
-    width: 36px; height: 36px; border-radius: var(--radius-sm);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px;
-  }
-  .settings-label { flex: 1; font-size: 15px; font-weight: 500; }
-  .settings-value { font-size: 13px; color: var(--text3); }
-  .settings-arrow { font-size: 18px; color: var(--text3); }
-
-  /* ── TOGGLE ── */
-  .toggle {
-    width: 46px; height: 26px; background: var(--border2);
-    border-radius: 13px; position: relative; cursor: pointer;
-    transition: background 0.2s;
-  }
-  .toggle.on { background: var(--primary); }
-  .toggle::after {
-    content: ''; position: absolute; top: 3px; left: 3px;
-    width: 20px; height: 20px; border-radius: 50%;
-    background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-    transition: transform 0.2s;
-  }
-  .toggle.on::after { transform: translateX(20px); }
-
-  /* ── EMPTY STATE ── */
-  .empty-state {
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    padding: 48px 24px; text-align: center;
-  }
-  .empty-state .empty-emoji { font-size: 56px; margin-bottom: 16px; }
-  .empty-state h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
-  .empty-state p { font-size: 14px; color: var(--text3); line-height: 1.6; }
-
-  /* ── TOAST ── */
-  .toast {
-    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
-    background: #2D1B0E; color: white;
-    padding: 12px 20px; border-radius: var(--radius-lg);
-    font-size: 14px; font-weight: 600;
-    display: flex; align-items: center; gap: 8px;
-    z-index: 1000; opacity: 0; transition: all 0.3s ease;
-    max-width: 340px; width: max-content;
-    box-shadow: var(--shadow-lg);
-  }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-  /* ── SCROLLBAR ── */
-  .screen::-webkit-scrollbar { width: 3px; }
-  .screen::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
-
-  /* ── ONBOARDING ── */
-  .onboarding-screen {
-    min-height: 100vh; background: var(--surface);
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    padding: 32px 24px 48px; text-align: center;
-  }
-  .onboarding-emoji { font-size: 72px; margin-bottom: 24px; }
-  .onboarding-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--text); margin-bottom: 12px; line-height: 1.2; }
-  .onboarding-sub { font-size: 15px; color: var(--text3); line-height: 1.7; margin-bottom: 32px; }
-
-  /* ── DETAIL VIEW ── */
-  .detail-hero {
-    padding: 24px 20px 20px;
-    background: var(--surface2); border-bottom: 1px solid var(--border);
-  }
-
-  /* scrollable category picker */
-  .cat-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-  .cat-scroll::-webkit-scrollbar { display: none; }
-  .cat-pill {
-    display: flex; align-items: center; gap: 6px; white-space: nowrap;
-    padding: 8px 12px; border-radius: 20px;
-    border: 1.5px solid var(--border); background: var(--surface);
-    font-size: 13px; font-weight: 600; cursor: pointer; transition: var(--transition);
-    color: var(--text2);
-  }
-  .cat-pill:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
-  .cat-pill.selected { border-color: var(--primary); background: var(--primary); color: white; }
-
-  /* quick amount chips */
-  .quick-amounts { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-  .qa-chip {
-    padding: 6px 12px; border-radius: 20px;
-    border: 1px solid var(--border); background: var(--surface2);
-    font-size: 12px; font-weight: 600; cursor: pointer; color: var(--text2);
-    transition: var(--transition);
-  }
-  .qa-chip:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
-
-  /* member tag */
-  .member-tags { display: flex; gap: 6px; flex-wrap: wrap; }
-  .member-tag {
-    display: flex; align-items: center; gap: 6px;
-    padding: 6px 12px; border-radius: 20px;
-    border: 1.5px solid var(--border); background: var(--surface);
-    font-size: 12px; font-weight: 600; cursor: pointer;
-    color: var(--text2); transition: var(--transition);
-  }
-  .member-tag.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
-
-  /* stat row in report */
-  .stat-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    gap: 8px; margin: 0 16px 12px;
-  }
-  .stat-cell {
-    background: var(--surface); border-radius: var(--radius-md);
-    border: 1px solid var(--border); padding: 12px 10px;
-    text-align: center;
-  }
-  .stat-val { font-size: 16px; font-weight: 700; }
-  .stat-lbl { font-size: 10px; color: var(--text3); margin-top: 3px; font-weight: 600; }
-  
-  /* notification dot */
-  .notif-dot {
-    width: 8px; height: 8px; border-radius: 50%; background: var(--expense);
-    display: inline-block; margin-left: 6px; vertical-align: middle;
-  }
-
-  /* ── CHART LEGEND ── */
-  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); }
-  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-
+  @media(max-width:400px){.form-row{grid-template-columns:1fr}.tipe-grid{grid-template-columns:1fr 1fr}}
+  @media(min-width:540px){.modal{border-radius:20px;margin-bottom:20px}.overlay.buka{align-items:center}}
 </style>
 </head>
 <body>
 
-<!-- TOAST -->
-<div class="toast" id="toast">✓ Berhasil disimpan</div>
-
-<!-- APP SHELL -->
-<div class="app-shell">
-
-  <!-- ═══════════════════════════════════════════ -->
-  <!-- SCREEN: BERANDA -->
-  <!-- ═══════════════════════════════════════════ -->
-  <div class="screen active" id="screen-home">
-    <!-- Hero Balance -->
-    <div class="hero-section">
-      <div class="hero-greeting">🌤 Selamat Pagi, Budi!</div>
-      <div class="hero-family">🏠 Keluarga Santoso · 3 anggota</div>
-      <div class="hero-label">Total Saldo Keluarga</div>
-      <div class="hero-balance" id="hero-balance">Rp 24.580.000</div>
-      <div class="hero-change">↑ Rp 2.300.000 dari bulan lalu</div>
-      <div class="hero-pills">
-        <div class="hero-pill"><div class="dot" style="background:#4CAF82"></div>Masuk Rp 8,5jt</div>
-        <div class="hero-pill"><div class="dot" style="background:#ff6b6b"></div>Keluar Rp 6,2jt</div>
-      </div>
-    </div>
-
-    <!-- Wallets Scroll -->
-    <div style="background:var(--surface2); padding-bottom:12px; border-bottom:1px solid var(--border)">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px">
-        <span style="font-size:13px;font-weight:700;color:var(--text)">Dompet Keluarga</span>
-        <span style="font-size:12px;color:var(--primary);font-weight:600;cursor:pointer" onclick="navigate('wallet')">Kelola</span>
-      </div>
-      <div class="wallets-scroll">
-        <div class="wallet-card" style="background:linear-gradient(135deg,#E8845A,#C4613A)" onclick="navigate('wallet')">
-          <div class="wallet-emoji">💰</div>
-          <div class="wallet-name">Kas Utama</div>
-          <div class="wallet-balance">Rp 12,5jt</div>
-          <div class="wallet-type">Kas Tunai</div>
-        </div>
-        <div class="wallet-card" style="background:linear-gradient(135deg,#5A9BE8,#3A7BC8)" onclick="navigate('wallet')">
-          <div class="wallet-emoji">🏦</div>
-          <div class="wallet-name">BCA Budi</div>
-          <div class="wallet-balance">Rp 8,08jt</div>
-          <div class="wallet-type">Rekening Bank</div>
-        </div>
-        <div class="wallet-card" style="background:linear-gradient(135deg,#4CAF82,#2E7D5E)" onclick="navigate('wallet')">
-          <div class="wallet-emoji">🛡️</div>
-          <div class="wallet-name">Kas Darurat</div>
-          <div class="wallet-balance">Rp 4,0jt</div>
-          <div class="wallet-type">Dana Darurat</div>
-        </div>
-        <div class="wallet-add" onclick="openModal('modal-add-wallet')">
-          <span>+</span>
-          Tambah Dompet
-        </div>
-      </div>
-    </div>
-
-    <!-- Summary Row -->
-    <div style="height:12px"></div>
-    <div class="summary-row">
-      <div class="summary-item">
-        <div class="summary-icon" style="background:var(--income-bg)">📈</div>
-        <div>
-          <div class="summary-label">Pemasukan</div>
-          <div class="summary-value" style="color:var(--income)">Rp 8,5jt</div>
-        </div>
-      </div>
-      <div class="summary-item">
-        <div class="summary-icon" style="background:var(--expense-bg)">📉</div>
-        <div>
-          <div class="summary-label">Pengeluaran</div>
-          <div class="summary-value" style="color:var(--expense)">Rp 6,2jt</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Savings Goals -->
-    <div class="section-hd" style="margin-top:4px">
-      <h3>Target Tabungan</h3>
-      <a onclick="navigate('savings')">Lihat semua</a>
-    </div>
-
-    <div class="savings-card" style="margin:0 16px 10px" onclick="navigate('savings')">
-      <div class="savings-header">
-        <div style="display:flex;align-items:flex-start">
-          <div class="savings-emoji">🏖️</div>
-          <div>
-            <div class="savings-name">Liburan Bali</div>
-            <div class="savings-desc">Target Des 2025 · Rp 500rb/bln</div>
-          </div>
-        </div>
-        <div class="savings-amount">
-          <div class="savings-current">Rp 3,75jt</div>
-          <div class="savings-target">dari Rp 5jt</div>
-        </div>
-      </div>
-      <div class="progress-wrap">
-        <div class="progress-bar-bg">
-          <div class="progress-bar-fill" style="width:75%;background:var(--primary)"></div>
-        </div>
-        <div class="progress-meta"><span>75% tercapai</span><span>~2 bln lagi</span></div>
-      </div>
-    </div>
-
-    <!-- Reminders -->
-    <div class="section-hd">
-      <h3>⚠️ Pengingat</h3>
-    </div>
-    <div style="margin:0 16px 8px">
-      <div style="background:var(--debt-bg);border:1px solid #f5c57a;border-radius:var(--radius-md);padding:12px 14px;margin-bottom:8px">
-        <div style="font-size:13px;font-weight:700;color:#92540a;margin-bottom:2px">Hutang ke Pak Andi</div>
-        <div style="font-size:12px;color:#b36b0a">Rp 500.000 · Jatuh tempo 3 hari lagi</div>
-      </div>
-      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:var(--radius-md);padding:12px 14px">
-        <div style="font-size:13px;font-weight:700;color:#92400e;margin-bottom:2px">Budget Makanan 85%</div>
-        <div style="font-size:12px;color:#b45309">Tersisa Rp 225.000 dari Rp 1.500.000</div>
-      </div>
-    </div>
-
-    <!-- Recent Transactions -->
-    <div class="section-hd" style="margin-top:8px">
-      <h3>Transaksi Terbaru</h3>
-      <a onclick="navigate('transactions')">Lihat semua</a>
-    </div>
-    <div class="txn-group">
-      <div class="txn-date">Hari Ini, 10 Jun</div>
-      <div class="txn-item" onclick="navigate('transactions')">
-        <div class="txn-cat-icon" style="background:#FDE8E6">🍜</div>
-        <div class="txn-info">
-          <div class="txn-name">Makan Siang Keluarga</div>
-          <div class="txn-meta"><span class="txn-wallet-tag">💰 Kas Utama</span><span>12:30</span><span>Siti</span></div>
-        </div>
-        <div class="txn-amount expense">-Rp 85rb</div>
-      </div>
-      <div class="txn-item" onclick="navigate('transactions')">
-        <div class="txn-cat-icon" style="background:#E8F7F0">💼</div>
-        <div class="txn-info">
-          <div class="txn-name">Gaji Budi - Juni</div>
-          <div class="txn-meta"><span class="txn-wallet-tag">🏦 BCA</span><span>08:00</span></div>
-        </div>
-        <div class="txn-amount income">+Rp 8,5jt</div>
-      </div>
-    </div>
-    <div class="txn-group">
-      <div class="txn-date">Kemarin, 9 Jun</div>
-      <div class="txn-item" onclick="navigate('transactions')">
-        <div class="txn-cat-icon" style="background:#E8F2FD">🛒</div>
-        <div class="txn-info">
-          <div class="txn-name">Belanja Alfamart</div>
-          <div class="txn-meta"><span class="txn-wallet-tag">💰 Kas Utama</span><span>19:20</span><span>Siti</span></div>
-        </div>
-        <div class="txn-amount expense">-Rp 156rb</div>
-      </div>
-      <div class="txn-item" onclick="navigate('transactions')">
-        <div class="txn-cat-icon" style="background:#FFF0E8">⛽</div>
-        <div class="txn-info">
-          <div class="txn-name">Bensin Motor</div>
-          <div class="txn-meta"><span class="txn-wallet-tag">💰 Kas Utama</span><span>07:15</span><span>Budi</span></div>
-        </div>
-        <div class="txn-amount expense">-Rp 40rb</div>
-      </div>
-    </div>
-    <div style="height:8px"></div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════ -->
-  <!-- SCREEN: TRANSAKSI -->
-  <!-- ═══════════════════════════════════════════ -->
-  <div class="screen" id="screen-transactions">
-    <div class="header">
-      <div>
-        <div class="header-title">Kas Keluarga</div>
-        <div class="header-subtitle">Juni 2025</div>
-      </div>
-      <div class="header-actions">
-        <button class="icon-btn" onclick="openModal('modal-filter')" title="Filter">⊞</button>
-        <button class="icon-btn" title="Cari">🔍</button>
-      </div>
-    </div>
-
-    <!-- Filter chips -->
-    <div style="padding:10px 16px;background:var(--surface2);border-bottom:1px solid var(--border)">
-      <div class="cat-scroll">
-        <div class="cat-pill selected" onclick="filterTab(this,'all')">Semua</div>
-        <div class="cat-pill" onclick="filterTab(this,'income')">💚 Masuk</div>
-        <div class="cat-pill" onclick="filterTab(this,'expense')">❤️ Keluar</div>
-        <div class="cat-pill" onclick="filterTab(this,'transfer')">🔄 Transfer</div>
-        <div class="cat-pill" onclick="filterTab(this,'kas')">💰 Kas Utama</div>
-        <div class="cat-pill" onclick="filterTab(this,'bca')">🏦 BCA</div>
-      </div>
-    </div>
-
-    <!-- Summary -->
-    <div style="display:flex;gap:0;border-bottom:1px solid var(--border)">
-      <div style="flex:1;padding:12px 16px;text-align:center;border-right:1px solid var(--border)">
-        <div style="font-size:11px;color:var(--text3);font-weight:600">Masuk</div>
-        <div style="font-size:16px;font-weight:700;color:var(--income)">Rp 8,5jt</div>
-      </div>
-      <div style="flex:1;padding:12px 16px;text-align:center;border-right:1px solid var(--border)">
-        <div style="font-size:11px;color:var(--text3);font-weight:600">Keluar</div>
-        <div style="font-size:16px;font-weight:700;color:var(--expense)">Rp 6,2jt</div>
-      </div>
-      <div style="flex:1;padding:12px 16px;text-align:center">
-        <div style="font-size:11px;color:var(--text3);font-weight:600">Selisih</div>
-        <div style="font-size:16px;font-weight:700;color:var(--income)">+Rp 2,3jt</div>
-      </div>
-    </div>
-
-    <!-- Transactions List -->
-    <div class="txn-group">
-      <div class="txn-date">Hari Ini, 10 Jun</div>
-      <div class="txn-item"><div class="txn-cat-icon" style="background:#FDE8E6">🍜</div><div class="txn-info"><div class="txn-name">Makan Siang Keluarga</div><div class="txn-meta"><span class="txn-wallet-tag">💰 Kas Utama</span><span>Makan di Luar · Siti</span></div></div><div class="txn-amount expense">-Rp 85rb</div></div>
-      <div class="txn-item"><div class="txn-cat-icon" style="background:#E8F7F0">💼</div><div class="txn-info"><div class="txn-name">Gaji Budi - Juni</div><div class="txn-meta"><span class="txn-wallet-tag">🏦 BCA</span><span>Gaji · Budi</span></div></div><div class="txn-amount income">+Rp 8,5jt</div></div>
-    </div>
-    <div class="txn-group">
-      <div class="txn-date">Kemarin, 9 Jun</div>
-      <div class="txn-item"><div class="txn-cat-icon" style="background:#E8F2FD">🛒</div><div class="txn-info"><div class="txn-name">Belanja Alfamart</div><div class="txn-meta"><span class="txn-wallet-tag">💰 Kas Utama</span><span>Belanja Dapur · Siti</span></div></div><div class="txn-amount expense">-Rp 156rb</div></div>
-      <div class="txn-item"><div class="txn-cat-icon" style="background:#FFF0E8">⛽</div><div class="txn-info"><div class="txn-name">Bensin Motor</div><div class="txn-meta"><span class="txn-wallet-tag">💰 Kas Utama</span><span>Transportasi · Budi</span></div></div><div class="txn-amount expense">-Rp 40rb</div></div>
-      <div class="txn-item"><div class="txn-cat-icon" style="background:#F3E8FF">📚</div><div class="txn-info"><div class="txn-name">SPP Anak - Juni</div><div class="txn-meta"><span class="txn-wallet-tag">🏦 BCA</span><span>Pendidikan · Budi</span></div></div><div class="txn-amount expense">-Rp 450rb</div></div>
-    </div>
-    <div class="txn-group">
-      <div class="txn-date">8 Jun</div>
-      <div class="txn-item"><div class="txn-cat-icon" style="background:#E8F2FD">🔄</div><div class="txn-info"><div class="txn-name">Transfer ke Kas Darurat</div><div class="txn-meta"><span class="txn-wallet-tag">💰→🛡️</span><span>Transfer · Budi</span></div></div><div class="txn-amount transfer">Rp 500rb</div></div>
-      <div class="txn-item"><div class="txn-cat-icon" style="background:#FFF8E8">💡</div><div class="txn-info"><div class="txn-name">Listrik PLN</div><div class="txn-meta"><span class="txn-wallet-tag">🏦 BCA</span><span>Utilitas · Budi</span></div></div><div class="txn-amount expense">-Rp 275rb</div></div>
-      <div class="txn-item"><div class="txn-cat-icon" style="background:#E8F7F0">🏢</div><div class="txn-info"><div class="txn-name">Hasil Jualan Online</div><div class="txn-meta"><span class="txn-wallet-tag">💰 Kas Utama</span><span>Bisnis · Siti</span></div></div><div class="txn-amount income">+Rp 320rb</div></div>
-    </div>
-    <div class="txn-group">
-      <div class="txn-date">7 Jun</div>
-      <div class="txn-item"><div class="txn-cat-icon" style="background:#FDE8E6">🍱</div><div class="txn-info"><div class="txn-name">Catering Kantin</div><div class="txn-meta"><span class="txn-wallet-tag">💰 Kas Utama</span><span>Makanan · Budi</span></div></div><div class="txn-amount expense">-Rp 35rb</div></div>
-      <div class="txn-item"><div class="txn-cat-icon" style="background:#FFF0E8">🌐</div><div class="txn-info"><div class="txn-name">Internet IndiHome</div><div class="txn-meta"><span class="txn-wallet-tag">🏦 BCA</span><span>Utilitas · Budi</span></div></div><div class="txn-amount expense">-Rp 350rb</div></div>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════ -->
-  <!-- SCREEN: TABUNGAN -->
-  <!-- ═══════════════════════════════════════════ -->
-  <div class="screen" id="screen-savings">
-    <div class="header">
-      <div>
-        <div class="header-title">Tabungan Keluarga</div>
-        <div class="header-subtitle">Total Rp 8.150.000</div>
-      </div>
-      <div class="header-actions">
-        <button class="icon-btn" onclick="openModal('modal-add-saving')" title="Tambah Target">+</button>
-      </div>
-    </div>
-
-    <!-- Overall savings summary -->
-    <div style="background:var(--saving-bg);border-bottom:1px solid #b8d4f4;padding:16px 16px 20px">
-      <div style="font-size:12px;color:var(--saving);font-weight:700;margin-bottom:8px">TOTAL TABUNGAN AKTIF</div>
-      <div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--saving)">Rp 8.150.000</div>
-      <div style="display:flex;gap:16px;margin-top:10px">
-        <div><div style="font-size:11px;color:var(--text3)">Target Total</div><div style="font-size:14px;font-weight:700">Rp 23.500.000</div></div>
-        <div><div style="font-size:11px;color:var(--text3)">Target Aktif</div><div style="font-size:14px;font-weight:700">4 target</div></div>
-        <div><div style="font-size:11px;color:var(--text3)">Sudah Selesai</div><div style="font-size:14px;font-weight:700;color:var(--income)">2 target</div></div>
-      </div>
-    </div>
-
-    <div style="height:12px"></div>
-
-    <!-- Saving Cards -->
-    <div class="savings-card" onclick="openModal('modal-saving-detail')">
-      <div class="savings-header">
-        <div style="display:flex;align-items:flex-start">
-          <div class="savings-emoji">🏖️</div>
-          <div>
-            <div class="savings-name">Liburan Bali</div>
-            <div class="savings-desc">Target Desember 2025</div>
-            <div style="margin-top:5px"><span class="savings-badge" style="background:var(--primary-light);color:var(--primary)">🔁 Rp 500rb/bln</span></div>
-          </div>
-        </div>
-        <div class="savings-amount">
-          <div class="savings-current">Rp 3.750.000</div>
-          <div class="savings-target">dari Rp 5.000.000</div>
-        </div>
-      </div>
-      <div class="progress-wrap">
-        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:75%;background:var(--primary)"></div></div>
-        <div class="progress-meta"><span style="color:var(--primary);font-weight:700">75%</span><span>~2 bulan lagi</span></div>
-      </div>
-    </div>
-
-    <div class="savings-card">
-      <div class="savings-header">
-        <div style="display:flex;align-items:flex-start">
-          <div class="savings-emoji">🎓</div>
-          <div>
-            <div class="savings-name">Pendidikan Anak</div>
-            <div class="savings-desc">Target 2028</div>
-            <div style="margin-top:5px"><span class="savings-badge" style="background:var(--saving-bg);color:var(--saving)">🔁 Rp 1jt/bln</span></div>
-          </div>
-        </div>
-        <div class="savings-amount">
-          <div class="savings-current" style="color:var(--saving)">Rp 4.000.000</div>
-          <div class="savings-target">dari Rp 15.000.000</div>
-        </div>
-      </div>
-      <div class="progress-wrap">
-        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:27%;background:var(--saving)"></div></div>
-        <div class="progress-meta"><span style="color:var(--saving);font-weight:700">27%</span><span>~34 bulan lagi</span></div>
-      </div>
-    </div>
-
-    <div class="savings-card">
-      <div class="savings-header">
-        <div style="display:flex;align-items:flex-start">
-          <div class="savings-emoji">🏠</div>
-          <div>
-            <div class="savings-name">Renovasi Dapur</div>
-            <div class="savings-desc">Target Maret 2026</div>
-          </div>
-        </div>
-        <div class="savings-amount">
-          <div class="savings-current" style="color:#9C6FE0">Rp 400.000</div>
-          <div class="savings-target">dari Rp 3.500.000</div>
-        </div>
-      </div>
-      <div class="progress-wrap">
-        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:11%;background:#9C6FE0"></div></div>
-        <div class="progress-meta"><span style="color:#9C6FE0;font-weight:700">11%</span><span>~9 bulan lagi</span></div>
-      </div>
-    </div>
-
-    <!-- Completed -->
-    <div class="section-hd" style="margin-top:8px">
-      <h3>✅ Target Selesai</h3>
-    </div>
-    <div class="savings-card" style="opacity:0.7">
-      <div class="savings-header">
-        <div style="display:flex;align-items:flex-start">
-          <div class="savings-emoji">📱</div>
-          <div>
-            <div class="savings-name">HP Baru Siti</div>
-            <div class="savings-desc">Selesai Maret 2025</div>
-          </div>
-        </div>
-        <div class="savings-amount">
-          <div class="savings-current" style="color:var(--income)">✓ Rp 2.500.000</div>
-        </div>
-      </div>
-      <div class="progress-wrap">
-        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:100%;background:var(--income)"></div></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════ -->
-  <!-- SCREEN: HUTANG & PIUTANG -->
-  <!-- ═══════════════════════════════════════════ -->
-  <div class="screen" id="screen-debts">
-    <div class="header">
-      <div>
-        <div class="header-title">Hutang & Piutang</div>
-        <div class="header-subtitle">Bersih: -Rp 200.000</div>
-      </div>
-      <div class="header-actions">
-        <button class="icon-btn" onclick="openModal('modal-add-debt')">+</button>
-      </div>
-    </div>
-
-    <!-- Summary -->
-    <div style="display:flex;border-bottom:2px solid var(--border)">
-      <div style="flex:1;padding:14px;text-align:center;border-right:1px solid var(--border);background:var(--expense-bg)">
-        <div style="font-size:11px;font-weight:700;color:var(--expense)">HUTANG KITA</div>
-        <div style="font-size:22px;font-weight:700;color:var(--expense);margin-top:4px">Rp 700.000</div>
-        <div style="font-size:11px;color:var(--text3);margin-top:2px">2 hutang aktif</div>
-      </div>
-      <div style="flex:1;padding:14px;text-align:center;background:var(--income-bg)">
-        <div style="font-size:11px;font-weight:700;color:var(--income)">PIUTANG KITA</div>
-        <div style="font-size:22px;font-weight:700;color:var(--income);margin-top:4px">Rp 500.000</div>
-        <div style="font-size:11px;color:var(--text3);margin-top:2px">1 piutang aktif</div>
-      </div>
-    </div>
-
-    <!-- Tab -->
-    <div style="display:flex;background:var(--surface2);border-bottom:1px solid var(--border)">
-      <button class="type-tab active" id="debt-tab-all" onclick="debtTab('all')" style="flex:1;padding:12px;font-size:13px;border:none;background:transparent;color:var(--primary);font-weight:700;font-family:inherit;cursor:pointer;border-bottom:3px solid var(--primary)">Semua</button>
-      <button class="type-tab" id="debt-tab-owe" onclick="debtTab('owe')" style="flex:1;padding:12px;font-size:13px;border:none;background:transparent;color:var(--text3);font-weight:600;font-family:inherit;cursor:pointer;border-bottom:3px solid transparent">Hutang</button>
-      <button class="type-tab" id="debt-tab-lend" onclick="debtTab('lend')" style="flex:1;padding:12px;font-size:13px;border:none;background:transparent;color:var(--text3);font-weight:600;font-family:inherit;cursor:pointer;border-bottom:3px solid transparent">Piutang</button>
-    </div>
-
-    <div style="height:10px"></div>
-
-    <!-- Debt cards -->
-    <div class="debt-card" style="border-left:4px solid var(--expense)">
-      <div class="debt-header">
-        <div class="debt-avatar" style="background:var(--expense-bg);color:var(--expense)">PA</div>
-        <div class="debt-info">
-          <div class="debt-name">Pak Andi</div>
-          <div class="debt-sub">Pinjam uang · Untuk servis motor</div>
-        </div>
-        <div class="debt-amount-col">
-          <div class="debt-remain" style="color:var(--expense)">Rp 500.000</div>
-          <div class="debt-original">dari Rp 500.000</div>
-        </div>
-      </div>
-      <div class="debt-footer">
-        <div style="display:flex;align-items:center;gap:6px">
-          <span class="due-chip" style="background:var(--expense-bg);color:var(--expense)">🔴 3 hari lagi</span>
-          <span style="font-size:11px;color:var(--text3)">13 Jun 2025</span>
-        </div>
-        <button class="btn btn-outline btn-sm" onclick="showToast('✓ Pembayaran dicatat')">Catat Bayar</button>
-      </div>
-    </div>
-
-    <div class="debt-card" style="border-left:4px solid var(--expense)">
-      <div class="debt-header">
-        <div class="debt-avatar" style="background:var(--debt-bg);color:#92540a">KP</div>
-        <div class="debt-info">
-          <div class="debt-name">Koperasi Pegawai</div>
-          <div class="debt-sub">Cicilan · Motor</div>
-        </div>
-        <div class="debt-amount-col">
-          <div class="debt-remain" style="color:var(--debt)">Rp 200.000</div>
-          <div class="debt-original">dari Rp 3.600.000</div>
-        </div>
-      </div>
-      <div class="progress-wrap" style="margin-bottom:10px">
-        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:94%;background:var(--income)"></div></div>
-        <div class="progress-meta"><span>94% lunas</span><span>1 cicilan tersisa</span></div>
-      </div>
-      <div class="debt-footer">
-        <span class="due-chip" style="background:var(--income-bg);color:var(--income)">🟢 25 Jun 2025</span>
-        <button class="btn btn-outline btn-sm" onclick="showToast('✓ Pembayaran dicatat')">Catat Bayar</button>
-      </div>
-    </div>
-
-    <div class="section-hd" style="margin-top:8px">
-      <h3>💚 Piutang — Orang Berhutang ke Kita</h3>
-    </div>
-
-    <div class="debt-card" style="border-left:4px solid var(--income)">
-      <div class="debt-header">
-        <div class="debt-avatar" style="background:var(--income-bg);color:#2E7D5E">BD</div>
-        <div class="debt-info">
-          <div class="debt-name">Bu Dewi (tetangga)</div>
-          <div class="debt-sub">Pinjam · Keperluan sekolah anak</div>
-        </div>
-        <div class="debt-amount-col">
-          <div class="debt-remain" style="color:var(--income)">Rp 500.000</div>
-          <div class="debt-original">dari Rp 500.000</div>
-        </div>
-      </div>
-      <div class="debt-footer">
-        <span class="due-chip" style="background:var(--income-bg);color:var(--income)">🟡 20 Jun 2025</span>
-        <button class="btn btn-primary btn-sm" style="background:var(--income)" onclick="showToast('📲 WA pengingat terkirim!')">Kirim WA</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════ -->
-  <!-- SCREEN: LAPORAN -->
-  <!-- ═══════════════════════════════════════════ -->
-  <div class="screen" id="screen-reports">
-    <div class="header">
-      <div><div class="header-title">Laporan & Analisis</div></div>
-      <div class="header-actions">
-        <button class="icon-btn" onclick="showToast('📄 PDF sedang diunduh...')">📤</button>
-      </div>
-    </div>
-
-    <!-- Period Nav -->
-    <div class="report-period-nav">
-      <button class="period-btn" onclick="changePeriod(-1)">‹</button>
-      <div style="text-align:center">
-        <div class="period-label" id="period-label">Juni 2025</div>
-        <div style="font-size:11px;color:var(--text3)">Tap untuk ganti periode</div>
-      </div>
-      <button class="period-btn" onclick="changePeriod(1)">›</button>
-    </div>
-
-    <!-- Stat Grid -->
-    <div style="height:12px"></div>
-    <div class="stat-grid">
-      <div class="stat-cell">
-        <div class="stat-val" style="color:var(--income)">Rp 8,5jt</div>
-        <div class="stat-lbl">Pemasukan</div>
-      </div>
-      <div class="stat-cell">
-        <div class="stat-val" style="color:var(--expense)">Rp 6,2jt</div>
-        <div class="stat-lbl">Pengeluaran</div>
-      </div>
-      <div class="stat-cell">
-        <div class="stat-val" style="color:var(--saving)">Rp 2,3jt</div>
-        <div class="stat-lbl">Ditabung</div>
-      </div>
-    </div>
-
-    <!-- Donut Chart: by category -->
-    <div class="chart-container">
-      <div class="chart-box">
-        <div class="chart-title">Pengeluaran per Kategori</div>
-        <div style="height:200px;position:relative">
-          <canvas id="chart-donut"></canvas>
-        </div>
-        <div class="legend">
-          <div class="legend-item"><div class="legend-dot" style="background:#E8845A"></div>Makanan 35%</div>
-          <div class="legend-item"><div class="legend-dot" style="background:#5A9BE8"></div>Pendidikan 22%</div>
-          <div class="legend-item"><div class="legend-dot" style="background:#4CAF82"></div>Utilitas 18%</div>
-          <div class="legend-item"><div class="legend-dot" style="background:#9C6FE0"></div>Transportasi 15%</div>
-          <div class="legend-item"><div class="legend-dot" style="background:#E8A85A"></div>Lainnya 10%</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bar Chart: 6 months -->
-    <div class="chart-container">
-      <div class="chart-box">
-        <div class="chart-title">Tren 6 Bulan Terakhir</div>
-        <div style="height:180px;position:relative">
-          <canvas id="chart-bar"></canvas>
-        </div>
-      </div>
-    </div>
-
-    <!-- Insight cards -->
-    <div class="section-hd"><h3>💡 Insight Keuangan</h3></div>
-    <div class="insight-card">
-      <span class="insight-icon">📈</span>
-      <span class="insight-text">Pengeluaran makanan bulan ini <strong>naik 12%</strong> dibanding Mei. Coba kurangi makan di luar 2x/minggu untuk hemat ±Rp 400rb.</span>
-    </div>
-    <div class="insight-card" style="background:linear-gradient(135deg,var(--income-bg),#f0fff8);border-color:#a7dfc4">
-      <span class="insight-icon">🎉</span>
-      <span class="insight-text">Kamu berhasil hemat <strong>Rp 350rb</strong> di kategori Transportasi bulan ini. Pertahankan!</span>
-    </div>
-    <div class="insight-card" style="background:linear-gradient(135deg,var(--saving-bg),#f0f8ff);border-color:#a7c4e0">
-      <span class="insight-icon">🎯</span>
-      <span class="insight-text">Dengan setoran Rp 500rb/bulan, tabungan Liburan Bali akan tercapai <strong>~2 bulan lebih cepat</strong> dari target.</span>
-    </div>
-
-    <!-- Top Expenses -->
-    <div class="section-hd" style="margin-top:8px"><h3>Top Pengeluaran</h3></div>
-    <div style="margin:0 16px">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--surface);border-radius:var(--radius-md);border:1px solid var(--border);margin-bottom:6px">
-        <div style="display:flex;align-items:center;gap:10px"><span style="font-size:18px">📚</span><span style="font-size:14px;font-weight:600">SPP Anak</span></div>
-        <span style="font-weight:700;color:var(--expense)">Rp 450.000</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--surface);border-radius:var(--radius-md);border:1px solid var(--border);margin-bottom:6px">
-        <div style="display:flex;align-items:center;gap:10px"><span style="font-size:18px">🌐</span><span style="font-size:14px;font-weight:600">Internet IndiHome</span></div>
-        <span style="font-weight:700;color:var(--expense)">Rp 350.000</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--surface);border-radius:var(--radius-md);border:1px solid var(--border);margin-bottom:6px">
-        <div style="display:flex;align-items:center;gap:10px"><span style="font-size:18px">💡</span><span style="font-size:14px;font-weight:600">Listrik PLN</span></div>
-        <span style="font-weight:700;color:var(--expense)">Rp 275.000</span>
-      </div>
-    </div>
-    <div style="height:8px"></div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════ -->
-  <!-- SCREEN: DOMPET (WALLET DETAIL) -->
-  <!-- ═══════════════════════════════════════════ -->
-  <div class="screen" id="screen-wallet">
-    <div class="header">
-      <div><div class="header-title">Dompet Keluarga</div><div class="header-subtitle">Total Rp 24.580.000</div></div>
-      <div class="header-actions">
-        <button class="icon-btn" onclick="openModal('modal-add-wallet')">+</button>
-      </div>
-    </div>
-    <div style="height:12px"></div>
-
-    <!-- Wallet detail cards -->
-    <div class="card" style="background:linear-gradient(135deg,#E8845A,#C4613A);color:white;border:none">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start">
-        <div>
-          <div style="font-size:22px;margin-bottom:6px">💰</div>
-          <div style="font-size:13px;opacity:0.8">Kas Utama</div>
-          <div style="font-family:'Playfair Display',serif;font-size:28px;font-weight:700;margin-top:4px">Rp 12.500.000</div>
-        </div>
-        <div style="text-align:right">
-          <div style="background:rgba(255,255,255,0.2);border-radius:10px;padding:4px 10px;font-size:11px;font-weight:700">51% dari total</div>
-        </div>
-      </div>
-      <div style="display:flex;gap:10px;margin-top:16px">
-        <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.3);flex:1;font-size:13px" onclick="openModal('modal-transfer')">🔄 Transfer</button>
-        <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.3);flex:1;font-size:13px" onclick="openModal('modal-add-txn')">+ Transaksi</button>
-      </div>
-    </div>
-
-    <div class="card" style="background:linear-gradient(135deg,#5A9BE8,#3A7BC8);color:white;border:none">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start">
-        <div>
-          <div style="font-size:22px;margin-bottom:6px">🏦</div>
-          <div style="font-size:13px;opacity:0.8">BCA Budi · ****4521</div>
-          <div style="font-family:'Playfair Display',serif;font-size:28px;font-weight:700;margin-top:4px">Rp 8.080.000</div>
-        </div>
-        <div style="text-align:right">
-          <div style="background:rgba(255,255,255,0.2);border-radius:10px;padding:4px 10px;font-size:11px;font-weight:700">33% dari total</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" style="background:linear-gradient(135deg,#4CAF82,#2E7D5E);color:white;border:none">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start">
-        <div>
-          <div style="font-size:22px;margin-bottom:6px">🛡️</div>
-          <div style="font-size:13px;opacity:0.8">Kas Darurat</div>
-          <div style="font-family:'Playfair Display',serif;font-size:28px;font-weight:700;margin-top:4px">Rp 4.000.000</div>
-        </div>
-        <div style="text-align:right">
-          <div style="background:rgba(255,255,255,0.2);border-radius:10px;padding:4px 10px;font-size:11px;font-weight:700">16% dari total</div>
-          <div style="font-size:11px;opacity:0.7;margin-top:6px">Target: Rp 18jt</div>
-        </div>
-      </div>
-      <div class="progress-wrap" style="margin-top:12px">
-        <div style="background:rgba(255,255,255,0.25);border-radius:6px;height:6px;overflow:hidden">
-          <div style="width:22%;height:100%;background:rgba(255,255,255,0.8);border-radius:6px"></div>
-        </div>
-        <div style="display:flex;justify-content:space-between;font-size:10px;opacity:0.75;margin-top:3px"><span>22% dari target darurat</span><span>Target 3x pengeluaran</span></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════ -->
-  <!-- SCREEN: ANGGOTA -->
-  <!-- ═══════════════════════════════════════════ -->
-  <div class="screen" id="screen-members">
-    <div class="header">
-      <div><div class="header-title">Anggota Keluarga</div></div>
-      <div class="header-actions">
-        <button class="icon-btn" onclick="openModal('modal-invite')">👥+</button>
-      </div>
-    </div>
-    <div style="height:12px"></div>
-
-    <div class="member-card">
-      <div class="member-avatar" style="background:var(--primary-light);color:var(--primary)">BB</div>
-      <div class="member-info">
-        <div class="member-name">Budi Santoso</div>
-        <div class="member-role-text">Suami · Admin</div>
-        <div style="margin-top:5px;display:flex;gap:6px">
-          <span class="role-badge role-admin">Admin</span>
-          <span style="font-size:10px;color:var(--text3);line-height:20px">Kamu</span>
-        </div>
-      </div>
-      <div style="text-align:right">
-        <div style="font-size:12px;color:var(--text3)">24 transaksi</div>
-        <div style="font-size:11px;color:var(--text3)">bulan ini</div>
-      </div>
-    </div>
-
-    <div class="member-card">
-      <div class="member-avatar" style="background:var(--income-bg);color:#2E7D5E">SS</div>
-      <div class="member-info">
-        <div class="member-name">Siti Santoso</div>
-        <div class="member-role-text">Istri · Kontributor</div>
-        <div style="margin-top:5px"><span class="role-badge role-contributor">Kontributor</span></div>
-      </div>
-      <div style="text-align:right">
-        <div style="font-size:12px;color:var(--text3)">18 transaksi</div>
-        <div style="font-size:11px;color:var(--text3)">bulan ini</div>
-      </div>
-    </div>
-
-    <div class="member-card">
-      <div class="member-avatar" style="background:var(--saving-bg);color:var(--saving)">AR</div>
-      <div class="member-info">
-        <div class="member-name">Ari Santoso</div>
-        <div class="member-role-text">Anak · Pemirsa</div>
-        <div style="margin-top:5px"><span class="role-badge role-viewer">Pemirsa</span></div>
-      </div>
-      <div style="text-align:right">
-        <div style="font-size:12px;color:var(--text3)">2 transaksi</div>
-        <div style="font-size:11px;color:var(--text3)">bulan ini</div>
-      </div>
-    </div>
-
-    <!-- Invite card -->
-    <div style="margin:8px 16px;background:var(--primary-light);border:2px dashed var(--primary-soft);border-radius:var(--radius-lg);padding:20px;text-align:center;cursor:pointer" onclick="openModal('modal-invite')">
-      <div style="font-size:32px;margin-bottom:8px">👨‍👩‍👧</div>
-      <div style="font-size:15px;font-weight:700;color:var(--primary)">Undang Anggota Keluarga</div>
-      <div style="font-size:12px;color:var(--text3);margin-top:4px">Bagikan kode undangan atau kirim link via WhatsApp</div>
-    </div>
-
-    <!-- Budget section -->
-    <div class="section-hd" style="margin-top:12px"><h3>Anggaran Bulan Ini</h3><a onclick="navigate('budgets')">Atur anggaran</a></div>
-
-    <div class="budget-item">
-      <div class="budget-row">
-        <div class="budget-cat"><span class="budget-emoji">🍚</span><span class="budget-name">Makanan & Minum</span></div>
-        <div><span class="budget-pct" style="color:var(--warning)">85%</span></div>
-      </div>
-      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:85%;background:var(--warning)"></div></div>
-      <div class="budget-row"><span class="budget-amounts">Rp 1.275.000 dari Rp 1.500.000</span><span style="font-size:11px;font-weight:600;color:var(--warning)">⚠️ Hampir habis</span></div>
-    </div>
-    <div class="budget-item">
-      <div class="budget-row">
-        <div class="budget-cat"><span class="budget-emoji">🚗</span><span class="budget-name">Transportasi</span></div>
-        <div><span class="budget-pct" style="color:var(--income)">42%</span></div>
-      </div>
-      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:42%;background:var(--income)"></div></div>
-      <div class="budget-row"><span class="budget-amounts">Rp 210.000 dari Rp 500.000</span><span style="font-size:11px;color:var(--income);font-weight:600">✅ Aman</span></div>
-    </div>
-    <div class="budget-item">
-      <div class="budget-row">
-        <div class="budget-cat"><span class="budget-emoji">💡</span><span class="budget-name">Utilitas</span></div>
-        <div><span class="budget-pct" style="color:var(--expense)">110%</span></div>
-      </div>
-      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:100%;background:var(--expense)"></div></div>
-      <div class="budget-row"><span class="budget-amounts">Rp 660.000 dari Rp 600.000</span><span style="font-size:11px;color:var(--expense);font-weight:600">🚨 Terlampaui</span></div>
-    </div>
-    <div style="height:8px"></div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════ -->
-  <!-- SCREEN: SETTINGS -->
-  <!-- ═══════════════════════════════════════════ -->
-  <div class="screen" id="screen-settings">
-    <div class="header">
-      <div><div class="header-title">Pengaturan</div></div>
-    </div>
-
-    <!-- Profile Card -->
-    <div style="background:linear-gradient(135deg,#E8845A,#C4613A);padding:24px 20px;display:flex;align-items:center;gap:16px">
-      <div style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:white;flex-shrink:0">BB</div>
-      <div>
-        <div style="font-size:18px;font-weight:700;color:white">Budi Santoso</div>
-        <div style="font-size:13px;color:rgba(255,255,255,0.8)">budi.santoso@email.com</div>
-        <div style="background:rgba(255,255,255,0.2);border-radius:10px;padding:3px 10px;display:inline-block;font-size:11px;font-weight:700;color:white;margin-top:5px">Admin · Keluarga Santoso</div>
-      </div>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-header">AKUN & PROFIL</div>
-      <div class="settings-item"><div class="settings-icon" style="background:var(--primary-light)">👤</div><div class="settings-label">Edit Profil</div><div class="settings-arrow">›</div></div>
-      <div class="settings-item"><div class="settings-icon" style="background:var(--primary-light)">🏠</div><div class="settings-label">Pengaturan Keluarga</div><div class="settings-arrow">›</div></div>
-      <div class="settings-item"><div class="settings-icon" style="background:var(--primary-light)">🎨</div><div class="settings-label">Tema Tampilan</div><div class="settings-value">Hangat (Default)</div><div class="settings-arrow">›</div></div>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-header">KEAMANAN</div>
-      <div class="settings-item" onclick="this.querySelector('.toggle').classList.toggle('on')"><div class="settings-icon" style="background:var(--expense-bg)">🔒</div><div class="settings-label">PIN Aplikasi</div><div class="toggle on" id="toggle-pin"></div></div>
-      <div class="settings-item" onclick="this.querySelector('.toggle').classList.toggle('on')"><div class="settings-icon" style="background:var(--expense-bg)">👆</div><div class="settings-label">Biometrik (Sidik Jari)</div><div class="toggle on"></div></div>
-      <div class="settings-item" onclick="this.querySelector('.toggle').classList.toggle('on')"><div class="settings-icon" style="background:var(--expense-bg)">👁️</div><div class="settings-label">Sembunyikan Saldo Default</div><div class="toggle"></div></div>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-header">NOTIFIKASI</div>
-      <div class="settings-item" onclick="this.querySelector('.toggle').classList.toggle('on')"><div class="settings-icon" style="background:var(--warning-bg)">🔔</div><div class="settings-label">Pengingat Jatuh Tempo</div><div class="toggle on"></div></div>
-      <div class="settings-item" onclick="this.querySelector('.toggle').classList.toggle('on')"><div class="settings-icon" style="background:var(--warning-bg)">📊</div><div class="settings-label">Peringatan Budget</div><div class="toggle on"></div></div>
-      <div class="settings-item" onclick="this.querySelector('.toggle').classList.toggle('on')"><div class="settings-icon" style="background:var(--warning-bg)">🔁</div><div class="settings-label">Notif Transaksi Berulang</div><div class="toggle on"></div></div>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-header">DATA & BACKUP</div>
-      <div class="settings-item" onclick="showToast('☁️ Backup dimulai...')"><div class="settings-icon" style="background:var(--saving-bg)">☁️</div><div class="settings-label">Backup ke Google Drive</div><div class="settings-value">Otomatis</div><div class="settings-arrow">›</div></div>
-      <div class="settings-item" onclick="showToast('📥 Restore dipilih...')"><div class="settings-icon" style="background:var(--saving-bg)">📥</div><div class="settings-label">Restore Data</div><div class="settings-arrow">›</div></div>
-      <div class="settings-item" onclick="showToast('📊 Mengunduh Excel...')"><div class="settings-icon" style="background:var(--income-bg)">📊</div><div class="settings-label">Export ke Excel</div><div class="settings-arrow">›</div></div>
-      <div class="settings-item" onclick="showToast('📄 Mengunduh PDF...')"><div class="settings-icon" style="background:var(--income-bg)">📄</div><div class="settings-label">Export Laporan PDF</div><div class="settings-arrow">›</div></div>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-header">LAINNYA</div>
-      <div class="settings-item"><div class="settings-icon" style="background:var(--surface2)">ℹ️</div><div class="settings-label">Versi Aplikasi</div><div class="settings-value">1.0.0</div></div>
-      <div class="settings-item"><div class="settings-icon" style="background:var(--surface2)">📜</div><div class="settings-label">Syarat & Ketentuan</div><div class="settings-arrow">›</div></div>
-      <div class="settings-item"><div class="settings-icon" style="background:var(--surface2)">🔏</div><div class="settings-label">Kebijakan Privasi</div><div class="settings-arrow">›</div></div>
-      <div class="settings-item" onclick="showToast('💬 Membuka dukungan...')"><div class="settings-icon" style="background:var(--income-bg)">💬</div><div class="settings-label">Hubungi Dukungan</div><div class="settings-arrow">›</div></div>
-    </div>
-
-    <div style="padding:16px;text-align:center">
-      <button class="btn btn-danger" style="max-width:200px;border-radius:var(--radius-xl)" onclick="showToast('👋 Berhasil keluar!')">Keluar Akun</button>
-    </div>
-    <div style="height:8px"></div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════ -->
-  <!-- BOTTOM NAVIGATION -->
-  <!-- ═══════════════════════════════════════════ -->
-  <div class="bottom-nav">
-    <button class="nav-item active" id="nav-home" onclick="navigate('home')">
-      <span class="nav-icon">🏠</span>
-      <span>Beranda</span>
-    </button>
-    <button class="nav-item" id="nav-transactions" onclick="navigate('transactions')">
-      <span class="nav-icon">💳</span>
-      <span>Kas</span>
-    </button>
-    <button class="nav-item" id="nav-savings" onclick="navigate('savings')">
-      <span class="nav-icon">🎯</span>
-      <span>Tabungan</span>
-    </button>
-    <button class="nav-item" id="nav-debts" onclick="navigate('debts')">
-      <span class="nav-icon">📋</span>
-      <span>Hutang</span>
-      <span class="nav-badge">2</span>
-    </button>
-    <button class="nav-item" id="nav-reports" onclick="navigate('reports')">
-      <span class="nav-icon">📊</span>
-      <span>Laporan</span>
-    </button>
-    <button class="nav-item" id="nav-members" onclick="navigate('members')">
-      <span class="nav-icon">👨‍👩‍👧</span>
-      <span>Keluarga</span>
-    </button>
-    <button class="nav-item" id="nav-settings" onclick="navigate('settings')">
-      <span class="nav-icon">⚙️</span>
-      <span>Setelan</span>
-    </button>
-  </div>
-
-</div><!-- /app-shell -->
-
-<!-- FAB -->
-<button class="fab" id="fab" onclick="openModal('modal-add-txn')" aria-label="Tambah transaksi">+</button>
-
-<!-- ═══════════════════════════════════════════════════ -->
-<!-- MODALS -->
-<!-- ═══════════════════════════════════════════════════ -->
-
-<!-- MODAL: Add Transaction -->
-<div class="modal-overlay" id="modal-add-txn">
-  <div class="modal-sheet" style="padding-bottom:40px">
-    <div class="modal-handle"></div>
-    <div class="modal-title">Catat Transaksi</div>
-    <div class="type-tabs">
-      <button class="type-tab expense active" onclick="setTxnType(this,'expense')">💸 Keluar</button>
-      <button class="type-tab income" onclick="setTxnType(this,'income')">💰 Masuk</button>
-      <button class="type-tab transfer" onclick="setTxnType(this,'transfer')">🔄 Transfer</button>
-    </div>
-
-    <div class="amount-display">
-      <div><span class="amount-prefix">Rp </span><span class="amount-value" id="txn-amount-display">0</span></div>
-    </div>
-
-    <div class="quick-amounts">
-      <span class="qa-chip" onclick="setQuickAmount('10000')">Rp 10rb</span>
-      <span class="qa-chip" onclick="setQuickAmount('25000')">Rp 25rb</span>
-      <span class="qa-chip" onclick="setQuickAmount('50000')">Rp 50rb</span>
-      <span class="qa-chip" onclick="setQuickAmount('100000')">Rp 100rb</span>
-      <span class="qa-chip" onclick="setQuickAmount('500000')">Rp 500rb</span>
-      <span class="qa-chip" onclick="setQuickAmount('1000000')">Rp 1jt</span>
-    </div>
-
-    <div class="numpad">
-      <button class="numpad-btn" onclick="numpad('1')">1</button>
-      <button class="numpad-btn" onclick="numpad('2')">2</button>
-      <button class="numpad-btn" onclick="numpad('3')">3</button>
-      <button class="numpad-btn" onclick="numpad('4')">4</button>
-      <button class="numpad-btn" onclick="numpad('5')">5</button>
-      <button class="numpad-btn" onclick="numpad('6')">6</button>
-      <button class="numpad-btn" onclick="numpad('7')">7</button>
-      <button class="numpad-btn" onclick="numpad('8')">8</button>
-      <button class="numpad-btn" onclick="numpad('9')">9</button>
-      <button class="numpad-btn" onclick="numpad('000')">000</button>
-      <button class="numpad-btn zero" onclick="numpad('0')">0</button>
-      <button class="numpad-btn del" onclick="numpadDel()">⌫</button>
-    </div>
-
-    <div class="form-group">
-      <label class="form-label">Kategori</label>
-      <div class="cat-grid">
-        <div class="cat-chip selected" onclick="selectCat(this)"><span class="cat-emoji">🍚</span>Makanan</div>
-        <div class="cat-chip" onclick="selectCat(this)"><span class="cat-emoji">🚗</span>Transpor</div>
-        <div class="cat-chip" onclick="selectCat(this)"><span class="cat-emoji">🛒</span>Belanja</div>
-        <div class="cat-chip" onclick="selectCat(this)"><span class="cat-emoji">💡</span>Utilitas</div>
-        <div class="cat-chip" onclick="selectCat(this)"><span class="cat-emoji">📚</span>Pendidikan</div>
-        <div class="cat-chip" onclick="selectCat(this)"><span class="cat-emoji">💊</span>Kesehatan</div>
-        <div class="cat-chip" onclick="selectCat(this)"><span class="cat-emoji">🎉</span>Hiburan</div>
-        <div class="cat-chip" onclick="selectCat(this)"><span class="cat-emoji">📦</span>Lainnya</div>
-      </div>
-    </div>
-
-    <div class="form-group">
-      <label class="form-label">Dompet</label>
-      <select class="form-select">
-        <option>💰 Kas Utama — Rp 12.500.000</option>
-        <option>🏦 BCA Budi — Rp 8.080.000</option>
-        <option>🛡️ Kas Darurat — Rp 4.000.000</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label class="form-label">Keterangan</label>
-      <input class="form-input" type="text" placeholder="Contoh: Makan siang bersama">
-    </div>
-
-    <div class="form-group">
-      <label class="form-label">Dicatat oleh</label>
-      <div class="member-tags">
-        <div class="member-tag selected" onclick="toggleMemberTag(this)">🟠 Budi</div>
-        <div class="member-tag" onclick="toggleMemberTag(this)">🟢 Siti</div>
-        <div class="member-tag" onclick="toggleMemberTag(this)">🔵 Ari</div>
-      </div>
-    </div>
-
-    <button class="btn btn-primary" style="margin-top:8px" onclick="saveTxn()">💾 Simpan Transaksi</button>
-  </div>
+<div class="header">
+  <h1>💰 Buku Kas Rumah Tangga</h1>
+  <p>Catat semua uang masuk & keluar dengan mudah</p>
 </div>
 
-<!-- MODAL: Add Saving Goal -->
-<div class="modal-overlay" id="modal-add-saving">
-  <div class="modal-sheet">
-    <div class="modal-handle"></div>
-    <div class="modal-title">Target Tabungan Baru</div>
-    <div class="form-group"><label class="form-label">Nama Target</label><input class="form-input" type="text" placeholder="Cth: Liburan Eropa 2026"></div>
-    <div class="form-group"><label class="form-label">Emoji</label>
-      <div class="cat-scroll">
-        <span class="cat-pill selected" onclick="selectPill(this)">🏖️ Liburan</span>
-        <span class="cat-pill" onclick="selectPill(this)">🎓 Pendidikan</span>
-        <span class="cat-pill" onclick="selectPill(this)">🏠 Rumah</span>
-        <span class="cat-pill" onclick="selectPill(this)">🚗 Kendaraan</span>
-        <span class="cat-pill" onclick="selectPill(this)">📱 Gadget</span>
-        <span class="cat-pill" onclick="selectPill(this)">💍 Pernikahan</span>
-      </div>
+<div class="ringkasan-wrap">
+  <div class="ringkasan">
+    <div class="kartu">
+      <div class="label">Pemasukan</div>
+      <div class="nilai" id="tot-masuk">Rp 0</div>
     </div>
-    <div class="form-group"><label class="form-label">Target Nominal</label><input class="form-input" type="number" placeholder="Rp 0"></div>
-    <div class="form-group"><label class="form-label">Saldo Awal</label><input class="form-input" type="number" placeholder="Rp 0" value="0"></div>
-    <div class="form-group"><label class="form-label">Target Tanggal (opsional)</label><input class="form-input" type="date"></div>
-    <div class="form-group">
-      <label class="form-label">Setoran Rutin Otomatis</label>
-      <select class="form-select">
-        <option value="">Tidak ada</option>
-        <option>Mingguan</option>
-        <option>Bulanan</option>
-        <option>Tahunan</option>
-      </select>
+    <div class="kartu saldo">
+      <div class="label">💵 Saldo</div>
+      <div class="nilai" id="saldo">Rp 0</div>
     </div>
-    <div class="form-group"><label class="form-label">Tarik dari Dompet</label>
-      <select class="form-select">
-        <option>💰 Kas Utama</option>
-        <option>🏦 BCA Budi</option>
-      </select>
-    </div>
-    <button class="btn btn-primary" onclick="showToast('🎯 Target tabungan dibuat!');closeModal('modal-add-saving')">🎯 Buat Target</button>
-  </div>
-</div>
-
-<!-- MODAL: Add Debt -->
-<div class="modal-overlay" id="modal-add-debt">
-  <div class="modal-sheet">
-    <div class="modal-handle"></div>
-    <div class="modal-title">Catat Hutang / Piutang</div>
-    <div class="type-tabs">
-      <button class="type-tab expense active" onclick="setTabActive(this)">💸 Saya Berhutang</button>
-      <button class="type-tab income" onclick="setTabActive(this)">💚 Orang Berhutang ke Saya</button>
-    </div>
-    <div class="form-group"><label class="form-label">Nama Kontak</label><input class="form-input" type="text" placeholder="Nama orang / institusi"></div>
-    <div class="form-group"><label class="form-label">Nomor Telepon</label><input class="form-input" type="tel" placeholder="08xx xxxx xxxx (opsional)"></div>
-    <div class="form-group"><label class="form-label">Nominal</label><input class="form-input" type="number" placeholder="Rp 0"></div>
-    <div class="form-group"><label class="form-label">Keterangan</label><input class="form-input" type="text" placeholder="Untuk keperluan apa"></div>
-    <div class="form-group"><label class="form-label">Tanggal Jatuh Tempo</label><input class="form-input" type="date"></div>
-    <div class="form-group">
-      <label class="form-label">Pengingat</label>
-      <select class="form-select">
-        <option>H-7 dan H-1</option>
-        <option>H-3 dan H-1</option>
-        <option>Hanya hari H</option>
-        <option>Tidak ada pengingat</option>
-      </select>
-    </div>
-    <button class="btn btn-primary" onclick="showToast('📋 Hutang/piutang dicatat!');closeModal('modal-add-debt')">💾 Simpan</button>
-  </div>
-</div>
-
-<!-- MODAL: Add Wallet -->
-<div class="modal-overlay" id="modal-add-wallet">
-  <div class="modal-sheet">
-    <div class="modal-handle"></div>
-    <div class="modal-title">Tambah Dompet</div>
-    <div class="form-group"><label class="form-label">Nama Dompet</label><input class="form-input" type="text" placeholder="Cth: Dompet Siti, OVO, Dana"></div>
-    <div class="form-group"><label class="form-label">Emoji</label>
-      <div class="cat-scroll">
-        <span class="cat-pill selected" onclick="selectPill(this)">💰 Tunai</span>
-        <span class="cat-pill" onclick="selectPill(this)">🏦 Bank</span>
-        <span class="cat-pill" onclick="selectPill(this)">📱 E-Wallet</span>
-        <span class="cat-pill" onclick="selectPill(this)">🛡️ Darurat</span>
-        <span class="cat-pill" onclick="selectPill(this)">🌙 Ramadan</span>
-      </div>
-    </div>
-    <div class="form-group"><label class="form-label">Tipe</label>
-      <select class="form-select">
-        <option>Kas Tunai</option>
-        <option>Rekening Bank</option>
-        <option>E-Wallet (GoPay, OVO, Dana)</option>
-        <option>Dana Darurat</option>
-        <option>Tabungan Khusus</option>
-      </select>
-    </div>
-    <div class="form-group"><label class="form-label">Saldo Awal</label><input class="form-input" type="number" placeholder="Rp 0"></div>
-    <button class="btn btn-primary" onclick="showToast('💰 Dompet berhasil ditambahkan!');closeModal('modal-add-wallet')">+ Tambah Dompet</button>
-  </div>
-</div>
-
-<!-- MODAL: Transfer -->
-<div class="modal-overlay" id="modal-transfer">
-  <div class="modal-sheet">
-    <div class="modal-handle"></div>
-    <div class="modal-title">Transfer Antar Dompet</div>
-    <div class="form-group"><label class="form-label">Dari Dompet</label>
-      <select class="form-select">
-        <option>💰 Kas Utama — Rp 12.500.000</option>
-        <option>🏦 BCA Budi — Rp 8.080.000</option>
-        <option>🛡️ Kas Darurat — Rp 4.000.000</option>
-      </select>
-    </div>
-    <div style="text-align:center;padding:8px;font-size:24px">⬇️</div>
-    <div class="form-group"><label class="form-label">Ke Dompet</label>
-      <select class="form-select">
-        <option>🛡️ Kas Darurat — Rp 4.000.000</option>
-        <option>💰 Kas Utama — Rp 12.500.000</option>
-        <option>🏦 BCA Budi — Rp 8.080.000</option>
-      </select>
-    </div>
-    <div class="form-group"><label class="form-label">Nominal</label><input class="form-input" type="number" placeholder="Rp 0"></div>
-    <div class="form-group"><label class="form-label">Keterangan</label><input class="form-input" type="text" placeholder="Opsional"></div>
-    <button class="btn btn-primary" onclick="showToast('🔄 Transfer berhasil!');closeModal('modal-transfer')">🔄 Transfer</button>
-  </div>
-</div>
-
-<!-- MODAL: Saving Detail -->
-<div class="modal-overlay" id="modal-saving-detail">
-  <div class="modal-sheet">
-    <div class="modal-handle"></div>
-    <div style="text-align:center;margin-bottom:20px">
-      <div style="font-size:56px;margin-bottom:8px">🏖️</div>
-      <div style="font-size:20px;font-weight:700">Liburan Bali</div>
-      <div style="font-size:13px;color:var(--text3)">Target Desember 2025</div>
-    </div>
-    <div style="background:var(--primary-light);border-radius:var(--radius-lg);padding:16px;text-align:center;margin-bottom:16px">
-      <div style="font-size:13px;color:var(--text3)">Terkumpul</div>
-      <div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--primary)">Rp 3.750.000</div>
-      <div style="font-size:13px;color:var(--text3)">dari Rp 5.000.000</div>
-      <div class="progress-bar-bg" style="margin-top:10px"><div class="progress-bar-fill" style="width:75%;background:var(--primary)"></div></div>
-      <div style="font-size:12px;color:var(--primary);font-weight:700;margin-top:6px">75% — ~2 bulan lagi</div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
-      <div style="background:var(--surface2);border-radius:var(--radius-md);padding:12px;text-align:center"><div style="font-size:11px;color:var(--text3)">Setoran Rutin</div><div style="font-size:15px;font-weight:700;color:var(--primary);margin-top:3px">Rp 500rb/bln</div></div>
-      <div style="background:var(--surface2);border-radius:var(--radius-md);padding:12px;text-align:center"><div style="font-size:11px;color:var(--text3)">Kurang lagi</div><div style="font-size:15px;font-weight:700;margin-top:3px">Rp 1.250.000</div></div>
-    </div>
-    <div style="font-size:14px;font-weight:700;margin-bottom:10px">Riwayat Setoran</div>
-    <div style="max-height:150px;overflow-y:auto">
-      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px">10 Jun — Setoran otomatis</span><span style="font-weight:600;color:var(--income)">+Rp 500rb</span></div>
-      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px">10 Mei — Setoran otomatis</span><span style="font-weight:600;color:var(--income)">+Rp 500rb</span></div>
-      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px">2 Mei — Setoran manual</span><span style="font-weight:600;color:var(--income)">+Rp 250rb</span></div>
-      <div style="display:flex;justify-content:space-between;padding:8px 0"><span style="font-size:13px">10 Apr — Setoran otomatis</span><span style="font-weight:600;color:var(--income)">+Rp 500rb</span></div>
-    </div>
-    <div style="display:flex;gap:8px;margin-top:16px">
-      <button class="btn btn-outline" style="flex:1;font-size:13px" onclick="showToast('📤 Kartu dibagikan!');closeModal('modal-saving-detail')">📤 Bagikan</button>
-      <button class="btn btn-primary" style="flex:1;font-size:13px" onclick="closeModal('modal-saving-detail');openModal('modal-deposit')">+ Setor</button>
+    <div class="kartu">
+      <div class="label">Pengeluaran</div>
+      <div class="nilai" id="tot-keluar">Rp 0</div>
     </div>
   </div>
 </div>
 
-<!-- MODAL: Deposit -->
-<div class="modal-overlay" id="modal-deposit">
-  <div class="modal-sheet">
-    <div class="modal-handle"></div>
-    <div class="modal-title">Tambah Setoran</div>
-    <div style="text-align:center;background:var(--primary-light);border-radius:var(--radius-lg);padding:14px;margin-bottom:16px">
-      <div style="font-size:13px;color:var(--text3)">Target: 🏖️ Liburan Bali</div>
-    </div>
-    <div class="form-group"><label class="form-label">Nominal Setoran</label><input class="form-input" type="number" placeholder="Rp 0"></div>
-    <div class="form-group"><label class="form-label">Dari Dompet</label>
-      <select class="form-select">
-        <option>💰 Kas Utama — Rp 12.500.000</option>
-        <option>🏦 BCA Budi</option>
-      </select>
-    </div>
-    <div class="form-group"><label class="form-label">Catatan (opsional)</label><input class="form-input" type="text" placeholder="Cth: Bonus tahunan"></div>
-    <button class="btn btn-primary" onclick="showToast('🎯 Setoran berhasil ditambahkan!');closeModal('modal-deposit')">💰 Setor Sekarang</button>
+<div class="body">
+  <div class="tab-bar" id="tab-bar">
+    <button class="tab aktif" onclick="gantiTab('semua',this)">Semua</button>
+    <button class="tab" onclick="gantiTab('pemasukan',this)">💚 Pemasukan</button>
+    <button class="tab" onclick="gantiTab('pengeluaran',this)">❤️ Pengeluaran</button>
+    <button class="tab" onclick="gantiTab('hutang',this)">🟡 Hutang</button>
+    <button class="tab" onclick="gantiTab('tagihan',this)">🔵 Tagihan</button>
   </div>
+
+  <div id="daftar"></div>
 </div>
 
-<!-- MODAL: Filter -->
-<div class="modal-overlay" id="modal-filter">
-  <div class="modal-sheet">
-    <div class="modal-handle"></div>
-    <div class="modal-title">Filter Transaksi</div>
-    <div class="form-group"><label class="form-label">Periode</label>
-      <select class="form-select">
-        <option>Bulan ini (Juni 2025)</option>
-        <option>Bulan lalu (Mei 2025)</option>
-        <option>3 Bulan terakhir</option>
-        <option>Tahun ini</option>
-        <option>Custom...</option>
-      </select>
-    </div>
-    <div class="form-group"><label class="form-label">Jenis Transaksi</label>
-      <div style="display:flex;gap:8px">
-        <span class="cat-pill selected" onclick="selectPill(this)" style="flex:1;justify-content:center">Semua</span>
-        <span class="cat-pill" onclick="selectPill(this)" style="flex:1;justify-content:center">💚 Masuk</span>
-        <span class="cat-pill" onclick="selectPill(this)" style="flex:1;justify-content:center">❤️ Keluar</span>
-      </div>
-    </div>
-    <div class="form-group"><label class="form-label">Dompet</label>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <span class="cat-pill selected" onclick="togglePill(this)">Semua</span>
-        <span class="cat-pill" onclick="togglePill(this)">💰 Kas Utama</span>
-        <span class="cat-pill" onclick="togglePill(this)">🏦 BCA</span>
-        <span class="cat-pill" onclick="togglePill(this)">🛡️ Darurat</span>
-      </div>
-    </div>
-    <div class="form-group"><label class="form-label">Anggota</label>
-      <div style="display:flex;gap:8px">
-        <span class="cat-pill selected" onclick="togglePill(this)">Semua</span>
-        <span class="cat-pill" onclick="togglePill(this)">Budi</span>
-        <span class="cat-pill" onclick="togglePill(this)">Siti</span>
-        <span class="cat-pill" onclick="togglePill(this)">Ari</span>
-      </div>
-    </div>
-    <button class="btn btn-primary" onclick="showToast('🔍 Filter diterapkan');closeModal('modal-filter')">Terapkan Filter</button>
-  </div>
-</div>
+<button class="fab" onclick="bukaForm()" title="Tambah catatan">＋</button>
 
-<!-- MODAL: Invite -->
-<div class="modal-overlay" id="modal-invite">
-  <div class="modal-sheet">
-    <div class="modal-handle"></div>
-    <div class="modal-title">Undang Anggota Keluarga</div>
-    <div style="background:var(--primary-light);border-radius:var(--radius-lg);padding:24px;text-align:center;margin-bottom:20px">
-      <div style="font-size:13px;color:var(--text3);margin-bottom:8px">Kode Undangan</div>
-      <div style="font-family:'Playfair Display',serif;font-size:40px;font-weight:700;color:var(--primary);letter-spacing:8px">SN7K42</div>
-      <div style="font-size:11px;color:var(--text3);margin-top:8px">Berlaku 24 jam · <span style="color:var(--primary);cursor:pointer" onclick="showToast('🔄 Kode diperbarui!')">Perbarui kode</span></div>
+<!-- MODAL FORM -->
+<div class="overlay" id="overlay" onclick="tutupFormJikaLuar(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <h2 id="modal-judul">➕ Tambah Catatan</h2>
+      <button class="btn-tutup" onclick="tutupForm()">✕</button>
     </div>
-    <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:12px">Hak Akses Anggota Baru</div>
-    <div class="form-group"><select class="form-select">
-      <option>🔑 Admin — Kelola semua fitur</option>
-      <option selected>✏️ Kontributor — Catat & lihat transaksi</option>
-      <option>👁️ Pemirsa — Hanya lihat data</option>
-    </select></div>
-    <div style="display:flex;gap:8px;margin-top:8px">
-      <button class="btn btn-outline" style="flex:1" onclick="showToast('📋 Kode disalin!');closeModal('modal-invite')">📋 Salin Kode</button>
-      <button class="btn btn-primary" style="flex:1;background:#25D366" onclick="showToast('📲 Dibuka di WhatsApp!');closeModal('modal-invite')">💬 Kirim WA</button>
+
+    <div>
+      <p style="font-size:13px;font-weight:700;color:var(--abu4);margin-bottom:8px">Pilih Jenis:</p>
+      <div class="tipe-grid">
+        <button class="tipe-btn pemasukan dipilih" id="tb-pemasukan" onclick="pilihTipe('pemasukan')"><span>💚</span>Pemasukan</button>
+        <button class="tipe-btn pengeluaran" id="tb-pengeluaran" onclick="pilihTipe('pengeluaran')"><span>❤️</span>Pengeluaran</button>
+        <button class="tipe-btn hutang" id="tb-hutang" onclick="pilihTipe('hutang')"><span>🟡</span>Hutang</button>
+        <button class="tipe-btn tagihan" id="tb-tagihan" onclick="pilihTipe('tagihan')"><span>🔵</span>Tagihan</button>
+      </div>
+
+      <div class="form-group">
+        <label id="lbl-ket">Keterangan</label>
+        <input type="text" id="f-ket" placeholder="cth: Belanja sayur di pasar..." maxlength="100">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Jumlah (Rp)</label>
+          <input type="number" id="f-jml" placeholder="0" min="0" inputmode="numeric">
+        </div>
+        <div class="form-group">
+          <label>Tanggal</label>
+          <input type="date" id="f-tgl">
+        </div>
+      </div>
+
+      <div class="form-group" id="grup-pihak">
+        <label id="lbl-pihak">Nama / Keterangan Tambahan</label>
+        <input type="text" id="f-pihak" placeholder="cth: Bu Sari, PLN, Pak RT...">
+      </div>
+
+      <div class="form-group">
+        <label>Catatan (opsional)</label>
+        <textarea id="f-catatan" placeholder="Catatan tambahan jika perlu..."></textarea>
+      </div>
+
+      <button class="btn-simpan" onclick="simpan()">💾 Simpan</button>
     </div>
   </div>
 </div>
 
-<!-- ═══════════════════════════════════════════════════ -->
-<!-- SCRIPTS -->
-<!-- ═══════════════════════════════════════════════════ -->
+<!-- KONFIRMASI HAPUS -->
+<div class="konfirmasi-overlay" id="konfirmasi">
+  <div class="konfirmasi-box">
+    <h3>Hapus Catatan?</h3>
+    <p>Data yang dihapus tidak bisa dikembalikan lagi.</p>
+    <div class="konfirmasi-btn-row">
+      <button class="btn-tidak" onclick="tutupKonfirmasi()">Batal</button>
+      <button class="btn-ya" onclick="konfirmasiHapus()">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
-// ── STATE ──
-let currentScreen = 'home';
-let currentAmount = '';
-let currentPeriod = { month: 5, year: 2025 }; // 0-indexed month
-const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+// ── STATE ──────────────────────────────────────────────────────
+let data = JSON.parse(localStorage.getItem('kas_v2') || '[]');
+let tabAktif = 'semua';
+let editId = null;
+let tipeAktif = 'pemasukan';
+let hapusId = null;
 
-// ── NAVIGATION ──
-function navigate(screen) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  const scr = document.getElementById('screen-' + screen);
-  if (scr) scr.classList.add('active');
-  const nav = document.getElementById('nav-' + screen);
-  if (nav) nav.classList.add('active');
-  currentScreen = screen;
-  if (screen === 'reports') initCharts();
-  // Scroll to top
-  if (scr) scr.scrollTop = 0;
+// ── UTILS ──────────────────────────────────────────────────────
+function simpanLocal(){ localStorage.setItem('kas_v2', JSON.stringify(data)); }
+
+function rp(n){
+  return 'Rp ' + Math.abs(n).toLocaleString('id-ID');
 }
 
-// ── MODALS ──
-function openModal(id) {
-  document.getElementById(id).classList.add('open');
-  document.body.style.overflow = 'hidden';
+function idBaru(){ return Date.now() + Math.random().toString(36).slice(2,6); }
+
+function fmtTgl(tgl){
+  if(!tgl) return '';
+  const d = new Date(tgl + 'T00:00:00');
+  const hari = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const bln = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  return hari[d.getDay()] + ', ' + d.getDate() + ' ' + bln[d.getMonth()] + ' ' + d.getFullYear();
 }
-function closeModal(id) {
-  document.getElementById(id).classList.remove('open');
-  document.body.style.overflow = '';
+
+function fmtGrupTgl(tgl){
+  if(!tgl) return '';
+  const d = new Date(tgl + 'T00:00:00');
+  const bln = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const hari = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const today = new Date(); today.setHours(0,0,0,0);
+  const kemarin = new Date(today); kemarin.setDate(today.getDate()-1);
+  const dTgl = new Date(tgl + 'T00:00:00');
+  if(dTgl.toDateString()===today.toDateString()) return 'Hari ini';
+  if(dTgl.toDateString()===kemarin.toDateString()) return 'Kemarin';
+  return hari[dTgl.getDay()] + ', ' + dTgl.getDate() + ' ' + bln[dTgl.getMonth()] + ' ' + dTgl.getFullYear();
 }
-document.querySelectorAll('.modal-overlay').forEach(m => {
-  m.addEventListener('click', (e) => {
-    if (e.target === m) closeModal(m.id);
+
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('muncul');
+  setTimeout(()=>el.classList.remove('muncul'), 2200);
+}
+
+// ── RINGKASAN ──────────────────────────────────────────────────
+function updateRingkasan(){
+  let masuk=0, keluar=0;
+  data.forEach(d=>{
+    if(d.tipe==='pemasukan') masuk += d.jumlah;
+    else if(d.tipe==='pengeluaran') keluar += d.jumlah;
   });
-});
-
-// ── TOAST ──
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2500);
+  document.getElementById('tot-masuk').textContent = rp(masuk);
+  document.getElementById('tot-keluar').textContent = rp(keluar);
+  const saldo = masuk - keluar;
+  document.getElementById('saldo').textContent = rp(saldo);
 }
 
-// ── NUMPAD ──
-function numpad(val) {
-  if (currentAmount.length >= 12) return;
-  currentAmount += val;
-  updateAmountDisplay();
-}
-function numpadDel() {
-  currentAmount = currentAmount.slice(0, -1);
-  updateAmountDisplay();
-}
-function setQuickAmount(val) {
-  currentAmount = val;
-  updateAmountDisplay();
-}
-function updateAmountDisplay() {
-  const el = document.getElementById('txn-amount-display');
-  if (!el) return;
-  const num = parseInt(currentAmount || '0');
-  el.textContent = num.toLocaleString('id-ID');
+// ── TAB ────────────────────────────────────────────────────────
+function gantiTab(tab, el){
+  tabAktif = tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('aktif'));
+  el.classList.add('aktif');
+  renderDaftar();
 }
 
-// ── TXN TYPE ──
-function setTxnType(btn, type) {
-  btn.closest('.type-tabs').querySelectorAll('.type-tab').forEach(t => t.classList.remove('active'));
-  btn.classList.add('active');
-}
-function setTabActive(btn) {
-  btn.closest('.type-tabs').querySelectorAll('.type-tab').forEach(t => t.classList.remove('active'));
-  btn.classList.add('active');
-}
+// ── RENDER ─────────────────────────────────────────────────────
+function ikonTipe(tipe){ return {pemasukan:'💚',pengeluaran:'❤️',hutang:'🟡',tagihan:'🔵'}[tipe]||'📌'; }
+function kelasIkon(tipe){ return {pemasukan:'ikon-pemasukan',pengeluaran:'ikon-pengeluaran',hutang:'ikon-hutang',tagihan:'ikon-tagihan'}[tipe]||'ikon-pengeluaran'; }
+function kelasBadge(tipe){ return {pemasukan:'badge-p',pengeluaran:'badge-k',hutang:'badge-h',tagihan:'badge-t'}[tipe]||'badge-k'; }
+function labelTipe(tipe){ return {pemasukan:'Pemasukan',pengeluaran:'Pengeluaran',hutang:'Hutang',tagihan:'Tagihan'}[tipe]||tipe; }
+function kelasNilai(tipe){ return {pemasukan:'nilai-p',pengeluaran:'nilai-k',hutang:'nilai-h',tagihan:'nilai-t'}[tipe]||'nilai-k'; }
+function prefixNilai(tipe){ return tipe==='pemasukan'?'+':'-'; }
 
-// ── CATEGORY SELECT ──
-function selectCat(el) {
-  el.closest('.cat-grid').querySelectorAll('.cat-chip').forEach(c => c.classList.remove('selected'));
-  el.classList.add('selected');
-}
-function selectPill(el) {
-  const parent = el.parentElement;
-  parent.querySelectorAll('.cat-pill').forEach(c => c.classList.remove('selected'));
-  el.classList.add('selected');
-}
-function togglePill(el) {
-  el.classList.toggle('selected');
-}
-function filterTab(el) {
-  el.parentElement.querySelectorAll('.cat-pill').forEach(c => c.classList.remove('selected'));
-  el.classList.add('selected');
-}
-function toggleMemberTag(el) {
-  el.classList.toggle('selected');
-}
+function renderDaftar(){
+  const el = document.getElementById('daftar');
+  let filtered = tabAktif==='semua' ? [...data] : data.filter(d=>d.tipe===tabAktif);
 
-// ── SAVE TRANSACTION ──
-function saveTxn() {
-  if (!currentAmount || currentAmount === '0') {
-    showToast('⚠️ Masukkan nominal transaksi');
+  if(!filtered.length){
+    const msg = tabAktif==='semua'
+      ? 'Belum ada catatan.\nTap tombol ＋ untuk mulai mencatat.'
+      : 'Belum ada catatan di sini.';
+    el.innerHTML = `<div class="kosong">
+      <div class="kosong-ikon">${tabAktif==='semua'?'📒':ikonTipe(tabAktif)}</div>
+      <h3>Catatan kosong</h3>
+      <p>${msg.replace('\n','<br>')}</p>
+    </div>`;
     return;
   }
-  showToast('✅ Transaksi berhasil dicatat!');
-  closeModal('modal-add-txn');
-  currentAmount = '';
-  updateAmountDisplay();
-}
 
-// ── PERIOD NAVIGATOR ──
-function changePeriod(dir) {
-  currentPeriod.month += dir;
-  if (currentPeriod.month > 11) { currentPeriod.month = 0; currentPeriod.year++; }
-  if (currentPeriod.month < 0) { currentPeriod.month = 11; currentPeriod.year--; }
-  document.getElementById('period-label').textContent = months[currentPeriod.month] + ' ' + currentPeriod.year;
-  updateCharts();
-}
+  // Urutkan terbaru dulu
+  filtered.sort((a,b)=> (b.tgl||'') > (a.tgl||'') ? 1 : -1);
 
-// ── DEBT TABS ──
-function debtTab(tab) {
-  ['all','owe','lend'].forEach(t => {
-    const el = document.getElementById('debt-tab-' + t);
-    if (el) { el.style.color = t === tab ? 'var(--primary)' : 'var(--text3)'; el.style.borderBottom = t === tab ? '3px solid var(--primary)' : '3px solid transparent'; }
+  // Grup per tanggal
+  const grup = {};
+  filtered.forEach(d=>{
+    const k = d.tgl || '1970-01-01';
+    if(!grup[k]) grup[k]=[];
+    grup[k].push(d);
   });
-  showToast('Tab ' + (tab === 'all' ? 'Semua' : tab === 'owe' ? 'Hutang' : 'Piutang') + ' dipilih');
+
+  let html = '';
+  Object.keys(grup).sort((a,b)=>b>a?1:-1).forEach(tgl=>{
+    html += `<div class="grup-tgl"><div class="label-tgl">${fmtGrupTgl(tgl)}</div>`;
+    grup[tgl].forEach(d=>{
+      const lunasBadge = d.lunas ? `<span class="badge badge-lunas">✅ Lunas</span>` : '';
+      const btnLunas = (d.tipe==='hutang'||d.tipe==='tagihan')
+        ? `<button class="btn-kecil lunas" onclick="toggleLunas('${d.id}')">${d.lunas?'↩ Buka':'✓ Lunas'}</button>` : '';
+      html += `<div class="item">
+        <div class="item-ikon ${kelasIkon(d.tipe)}">${ikonTipe(d.tipe)}</div>
+        <div class="item-isi">
+          <div class="item-nama">${esc(d.ket)}</div>
+          <div class="item-sub">
+            <span class="badge ${kelasBadge(d.tipe)}">${labelTipe(d.tipe)}</span>
+            ${lunasBadge}
+            ${d.pihak?`<span>👤 ${esc(d.pihak)}</span>`:''}
+            ${d.catatan?`<span style="color:#aaa">📝 ${esc(d.catatan)}</span>`:''}
+          </div>
+          <div class="item-aksi" style="margin-top:6px">
+            <button class="btn-kecil edit" onclick="bukaEdit('${d.id}')">✏️ Edit</button>
+            <button class="btn-kecil hapus" onclick="tanyaHapus('${d.id}')">🗑 Hapus</button>
+            ${btnLunas}
+          </div>
+        </div>
+        <div class="item-kanan">
+          <div class="item-nilai ${kelasNilai(d.tipe)}">${prefixNilai(d.tipe)}${rp(d.jumlah)}</div>
+          <div style="font-size:11px;color:var(--abu3)">${fmtTgl(d.tgl)}</div>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  el.innerHTML = html;
 }
 
-// ── CHARTS ──
-let donutChart = null, barChart = null;
-function initCharts() {
-  setTimeout(() => {
-    const donutCtx = document.getElementById('chart-donut');
-    const barCtx = document.getElementById('chart-bar');
-    if (!donutCtx || !barCtx) return;
-    if (donutChart) donutChart.destroy();
-    if (barChart) barChart.destroy();
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
-    donutChart = new Chart(donutCtx, {
-      type: 'doughnut',
-      data: {
-        labels: ['Makanan', 'Pendidikan', 'Utilitas', 'Transportasi', 'Lainnya'],
-        datasets: [{
-          data: [35, 22, 18, 15, 10],
-          backgroundColor: ['#E8845A','#5A9BE8','#4CAF82','#9C6FE0','#E8A85A'],
-          borderWidth: 0, hoverOffset: 8
-        }]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        cutout: '65%',
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.label}: Rp ${Math.round(ctx.raw * 62000).toLocaleString('id-ID')}` } } }
-      }
-    });
-
-    const labels = ['Jan','Feb','Mar','Apr','Mei','Jun'];
-    barChart = new Chart(barCtx, {
-      type: 'bar',
-      data: {
-        labels,
-        datasets: [
-          { label: 'Pemasukan', data: [7200000,7500000,8000000,8200000,7800000,8500000], backgroundColor: '#4CAF82', borderRadius: 4 },
-          { label: 'Pengeluaran', data: [5800000,6100000,6400000,5900000,6000000,6200000], backgroundColor: '#E8845A', borderRadius: 4 }
-        ]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { position: 'top', labels: { font: { family: 'Plus Jakarta Sans', size: 11 }, usePointStyle: true, pointStyleWidth: 8 } } },
-        scales: {
-          x: { grid: { display: false }, ticks: { font: { family: 'Plus Jakarta Sans', size: 11 } } },
-          y: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { font: { family: 'Plus Jakarta Sans', size: 10 }, callback: v => 'Rp ' + (v/1000000).toFixed(1) + 'jt' } }
-        }
-      }
-    });
-  }, 100);
+// ── FORM ───────────────────────────────────────────────────────
+function bukaForm(){
+  editId = null;
+  pilihTipe('pengeluaran');
+  document.getElementById('f-ket').value = '';
+  document.getElementById('f-jml').value = '';
+  document.getElementById('f-tgl').value = new Date().toISOString().slice(0,10);
+  document.getElementById('f-pihak').value = '';
+  document.getElementById('f-catatan').value = '';
+  document.getElementById('modal-judul').textContent = '➕ Tambah Catatan';
+  document.getElementById('overlay').classList.add('buka');
+  document.body.style.overflow = 'hidden';
+  setTimeout(()=>document.getElementById('f-ket').focus(),300);
 }
-function updateCharts() { if (barChart) barChart.update(); }
 
-// ── CLOSE MODALS on backdrop ──
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => { m.classList.remove('open'); document.body.style.overflow = ''; });
+function bukaEdit(id){
+  const d = data.find(x=>x.id===id);
+  if(!d) return;
+  editId = id;
+  pilihTipe(d.tipe);
+  document.getElementById('f-ket').value = d.ket || '';
+  document.getElementById('f-jml').value = d.jumlah || '';
+  document.getElementById('f-tgl').value = d.tgl || '';
+  document.getElementById('f-pihak').value = d.pihak || '';
+  document.getElementById('f-catatan').value = d.catatan || '';
+  document.getElementById('modal-judul').textContent = '✏️ Edit Catatan';
+  document.getElementById('overlay').classList.add('buka');
+  document.body.style.overflow = 'hidden';
+}
+
+function tutupForm(){
+  document.getElementById('overlay').classList.remove('buka');
+  document.body.style.overflow = '';
+  editId = null;
+}
+
+function tutupFormJikaLuar(e){
+  if(e.target === document.getElementById('overlay')) tutupForm();
+}
+
+function pilihTipe(tipe){
+  tipeAktif = tipe;
+  ['pemasukan','pengeluaran','hutang','tagihan'].forEach(t=>{
+    const btn = document.getElementById('tb-'+t);
+    btn.classList.remove('dipilih');
+  });
+  document.getElementById('tb-'+tipe).classList.add('dipilih');
+
+  // Update label
+  const labelKet = {pemasukan:'Keterangan',pengeluaran:'Keterangan',hutang:'Keterangan',tagihan:'Nama Tagihan'}[tipe];
+  document.getElementById('lbl-ket').textContent = labelKet;
+  const labelPihak = {pemasukan:'Sumber Pemasukan',pengeluaran:'Kategori',hutang:'Nama yang Berhutang',tagihan:'Nama Perusahaan / Penyedia'}[tipe];
+  document.getElementById('lbl-pihak').textContent = labelPihak;
+  const phKet = {pemasukan:'cth: Gaji bulan ini, kiriman dari suami...',pengeluaran:'cth: Belanja sayur, bayar listrik...',hutang:'cth: Hutang ke Bu Sari...',tagihan:'cth: Tagihan listrik PLN...'}[tipe];
+  document.getElementById('f-ket').placeholder = phKet;
+  const phPihak = {pemasukan:'cth: Gaji, Transfer Pak Suami...',pengeluaran:'cth: Makan, Transport, Belanja...',hutang:'cth: Bu Sari, Pak Budi...',tagihan:'cth: PLN, PDAM, Indihome...'}[tipe];
+  document.getElementById('f-pihak').placeholder = phPihak;
+}
+
+function simpan(){
+  const ket = document.getElementById('f-ket').value.trim();
+  const jml = parseFloat(document.getElementById('f-jml').value);
+  const tgl = document.getElementById('f-tgl').value;
+  const pihak = document.getElementById('f-pihak').value.trim();
+  const catatan = document.getElementById('f-catatan').value.trim();
+
+  if(!ket){ alert('⚠️ Keterangan tidak boleh kosong!'); document.getElementById('f-ket').focus(); return; }
+  if(!jml || jml <= 0){ alert('⚠️ Jumlah harus lebih dari 0!'); document.getElementById('f-jml').focus(); return; }
+  if(!tgl){ alert('⚠️ Tanggal harus diisi!'); document.getElementById('f-tgl').focus(); return; }
+
+  if(editId){
+    const idx = data.findIndex(d=>d.id===editId);
+    if(idx>-1) data[idx] = {...data[idx], tipe:tipeAktif, ket, jumlah:jml, tgl, pihak, catatan};
+    toast('✅ Catatan berhasil diperbarui');
+  } else {
+    data.unshift({ id:idBaru(), tipe:tipeAktif, ket, jumlah:jml, tgl, pihak, catatan, lunas:false, dibuat:Date.now() });
+    toast('✅ Catatan berhasil ditambahkan');
+  }
+
+  simpanLocal();
+  tutupForm();
+  updateRingkasan();
+  renderDaftar();
+}
+
+// ── HAPUS ──────────────────────────────────────────────────────
+function tanyaHapus(id){
+  hapusId = id;
+  document.getElementById('konfirmasi').classList.add('buka');
+}
+
+function tutupKonfirmasi(){
+  hapusId = null;
+  document.getElementById('konfirmasi').classList.remove('buka');
+}
+
+function konfirmasiHapus(){
+  if(!hapusId) return;
+  data = data.filter(d=>d.id!==hapusId);
+  simpanLocal();
+  updateRingkasan();
+  renderDaftar();
+  tutupKonfirmasi();
+  toast('🗑️ Catatan dihapus');
+}
+
+// ── LUNAS ──────────────────────────────────────────────────────
+function toggleLunas(id){
+  const idx = data.findIndex(d=>d.id===id);
+  if(idx>-1){
+    data[idx].lunas = !data[idx].lunas;
+    simpanLocal();
+    renderDaftar();
+    toast(data[idx].lunas ? '✅ Ditandai lunas' : '↩️ Dibuka kembali');
+  }
+}
+
+// ── KEYBOARD ───────────────────────────────────────────────────
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') tutupForm();
 });
 
-// ── Init ──
-window.onload = () => {
-  // Animate balance on load
-  const bal = document.getElementById('hero-balance');
-  if (bal) {
-    const target = 24580000;
-    let current = 0;
-    const step = target / 40;
-    const timer = setInterval(() => {
-      current = Math.min(current + step, target);
-      bal.textContent = 'Rp ' + Math.round(current).toLocaleString('id-ID');
-      if (current >= target) clearInterval(timer);
-    }, 30);
-  }
-};
+// ── INIT ───────────────────────────────────────────────────────
+updateRingkasan();
+renderDaftar();
 </script>
 </body>
 </html>
